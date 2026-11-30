@@ -60,7 +60,7 @@
         },
         {
             "name": "clang-cl",
-            "displayName": "clang-cl, with Microsoft's library (Windows only)",
+            "displayName": "clang-cl with Microsoft's library (Windows only)",
             "inherits": "base",
             "toolset": "ClangCL",
             "condition": {

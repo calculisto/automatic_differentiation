@@ -9,15 +9,6 @@ project (calculisto_automatic_differentiation
 
 include (GNUInstallDirs)
 
-# Installation, for use with
-# find_package (calculisto_automatic_differentiation): by default only when
-# this is the main project, not when it is used by another one
-# (add_subdirectory, FetchContent).
-option (CALCULISTO_AUTOMATIC_DIFFERENTIATION_INSTALL
-    "Generate the installation rules"
-    ${PROJECT_IS_TOP_LEVEL}
-)
-
 # The library: header-only.
 add_library (calculisto_automatic_differentiation INTERFACE)
 add_library (calculisto::automatic_differentiation
@@ -34,6 +25,13 @@ target_compile_features (calculisto_automatic_differentiation INTERFACE
     cxx_std_20
 )
 
+# Installation, for use with find_package
+# (calculisto_automatic_differentiation): by default only when this is the main
+# project, not when it is used by another one (add_subdirectory, FetchContent).
+option (CALCULISTO_AUTOMATIC_DIFFERENTIATION_INSTALL
+    "Generate the installation rules"
+    ${PROJECT_IS_TOP_LEVEL}
+)
 if (CALCULISTO_AUTOMATIC_DIFFERENTIATION_INSTALL)
     include (CMakePackageConfigHelpers)
     # Header-only, so independent of the architecture: under share/.
