@@ -44,6 +44,9 @@ g = t * t * t;
   converting constructor.
 - `is_dual_v <T>` (and the class `is_dual <T>`) tells whether `T` is a dual,
   ignoring its cv-qualifiers.
+- `std::numeric_limits <dual_t <N, T>>` gives the limits of `T`: its
+  functions give duals with zero differentials (e.g. `epsilon ()`), so that
+  generic code testing convergence relative to epsilon works with duals.
 
 ## The operations
 - The arithmetic operators and compound assignment combine a dual with a dual

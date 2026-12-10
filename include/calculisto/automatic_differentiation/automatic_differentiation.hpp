@@ -4,6 +4,7 @@
 #include <compare>
 #include <concepts>
 #include <cstddef>
+#include <limits>
 #include <numbers>
 #include <type_traits>
 
@@ -1924,3 +1925,144 @@ CALCULISTO_AUTOMATIC_DIFFERENTIATION_COMPARISON(islessgreater)
 CALCULISTO_AUTOMATIC_DIFFERENTIATION_COMPARISON(isunordered)
 #undef CALCULISTO_AUTOMATIC_DIFFERENTIATION_COMPARISON
 } // namespace calculisto::automatic_differentiation
+
+// The limits of a dual are those of its value: its static members are
+// theirs, and its functions give the constants of their values, with zero
+// differentials (e.g. epsilon (), quiet_NaN ()). For a dual of duals, those
+// of the duals of its value, down to the floating-point type.
+    template <std::size_t N, class T>
+    struct
+std::numeric_limits <calculisto::automatic_differentiation::dual_t <N, T>>
+{
+        static constexpr bool
+    is_specialized = true;
+        static constexpr int
+    digits = std::numeric_limits <T>::digits;
+        static constexpr int
+    digits10 = std::numeric_limits <T>::digits10;
+        static constexpr int
+    max_digits10 = std::numeric_limits <T>::max_digits10;
+        static constexpr bool
+    is_signed = std::numeric_limits <T>::is_signed;
+        static constexpr bool
+    is_integer = std::numeric_limits <T>::is_integer;
+        static constexpr bool
+    is_exact = std::numeric_limits <T>::is_exact;
+        static constexpr int
+    radix = std::numeric_limits <T>::radix;
+        static constexpr int
+    min_exponent = std::numeric_limits <T>::min_exponent;
+        static constexpr int
+    min_exponent10 = std::numeric_limits <T>::min_exponent10;
+        static constexpr int
+    max_exponent = std::numeric_limits <T>::max_exponent;
+        static constexpr int
+    max_exponent10 = std::numeric_limits <T>::max_exponent10;
+        static constexpr bool
+    has_infinity = std::numeric_limits <T>::has_infinity;
+        static constexpr bool
+    has_quiet_NaN = std::numeric_limits <T>::has_quiet_NaN;
+        static constexpr bool
+    has_signaling_NaN = std::numeric_limits <T>::has_signaling_NaN;
+    // Deprecated in C++23, as those of the standard: reading the value's
+    // ones warns with some standard libraries (clang-cl defines __clang__,
+    // not __GNUC__).
+#if defined (__GNUC__) or defined (__clang__)
+#   pragma GCC diagnostic push
+#   pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#elif defined (_MSC_VER)
+#   pragma warning (push)
+#   pragma warning (disable: 4996)
+#endif
+#if __cplusplus > 202002L
+        [[deprecated]]
+#endif
+        static constexpr std::float_denorm_style
+    has_denorm = std::numeric_limits <T>::has_denorm;
+#if __cplusplus > 202002L
+        [[deprecated]]
+#endif
+        static constexpr bool
+    has_denorm_loss = std::numeric_limits <T>::has_denorm_loss;
+#if defined (__GNUC__) or defined (__clang__)
+#   pragma GCC diagnostic pop
+#elif defined (_MSC_VER)
+#   pragma warning (pop)
+#endif
+        static constexpr bool
+    is_iec559 = std::numeric_limits <T>::is_iec559;
+        static constexpr bool
+    is_bounded = std::numeric_limits <T>::is_bounded;
+        static constexpr bool
+    is_modulo = std::numeric_limits <T>::is_modulo;
+        static constexpr bool
+    traps = std::numeric_limits <T>::traps;
+        static constexpr bool
+    tinyness_before = std::numeric_limits <T>::tinyness_before;
+        static constexpr std::float_round_style
+    round_style = std::numeric_limits <T>::round_style;
+
+        static constexpr calculisto::automatic_differentiation::dual_t <N, T>
+    min () noexcept
+    {
+        return calculisto::automatic_differentiation::dual_t <N, T> {
+            std::numeric_limits <T>::min ()
+        };
+    }
+        static constexpr calculisto::automatic_differentiation::dual_t <N, T>
+    max () noexcept
+    {
+        return calculisto::automatic_differentiation::dual_t <N, T> {
+            std::numeric_limits <T>::max ()
+        };
+    }
+        static constexpr calculisto::automatic_differentiation::dual_t <N, T>
+    lowest () noexcept
+    {
+        return calculisto::automatic_differentiation::dual_t <N, T> {
+            std::numeric_limits <T>::lowest ()
+        };
+    }
+        static constexpr calculisto::automatic_differentiation::dual_t <N, T>
+    epsilon () noexcept
+    {
+        return calculisto::automatic_differentiation::dual_t <N, T> {
+            std::numeric_limits <T>::epsilon ()
+        };
+    }
+        static constexpr calculisto::automatic_differentiation::dual_t <N, T>
+    round_error () noexcept
+    {
+        return calculisto::automatic_differentiation::dual_t <N, T> {
+            std::numeric_limits <T>::round_error ()
+        };
+    }
+        static constexpr calculisto::automatic_differentiation::dual_t <N, T>
+    infinity () noexcept
+    {
+        return calculisto::automatic_differentiation::dual_t <N, T> {
+            std::numeric_limits <T>::infinity ()
+        };
+    }
+        static constexpr calculisto::automatic_differentiation::dual_t <N, T>
+    quiet_NaN () noexcept
+    {
+        return calculisto::automatic_differentiation::dual_t <N, T> {
+            std::numeric_limits <T>::quiet_NaN ()
+        };
+    }
+        static constexpr calculisto::automatic_differentiation::dual_t <N, T>
+    signaling_NaN () noexcept
+    {
+        return calculisto::automatic_differentiation::dual_t <N, T> {
+            std::numeric_limits <T>::signaling_NaN ()
+        };
+    }
+        static constexpr calculisto::automatic_differentiation::dual_t <N, T>
+    denorm_min () noexcept
+    {
+        return calculisto::automatic_differentiation::dual_t <N, T> {
+            std::numeric_limits <T>::denorm_min ()
+        };
+    }
+};

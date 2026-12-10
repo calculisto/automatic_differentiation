@@ -1,6 +1,8 @@
 // The type dual_t and its interface as a whole: construction, the types it
 // can be made of, the operations that exist, constexpr and noexcept.
 #include "test_tools.hpp"
+#include <bit>
+#include <cstdint>
 
 // A dual is made of a floating-point type, or of duals, for the higher
 // derivatives: with an integer type, the derivatives would be truncated.
@@ -375,4 +377,182 @@ TEST_CASE("is_dual")
     // The class derives from std::bool_constant, as std::is_array.
     static_assert (std::is_base_of_v <std::true_type, is_dual <dual_t <2>>>);
     static_assert (std::is_base_of_v <std::false_type, is_dual <double>>);
+}
+
+// x and y are the same limit: the same bits for float and double, equal or
+// both NaN for long double (whose padding bits are unspecified), and for a
+// dual, the same value and differentials, which are +0.
+    template <class X>
+    bool
+same_limit (X const& x, X const& y)
+{
+    if constexpr (std::is_same_v <X, float>)
+    {
+        return std::bit_cast <std::uint32_t> (x)
+            == std::bit_cast <std::uint32_t> (y);
+    }
+    else if constexpr (std::is_same_v <X, double>)
+    {
+        return std::bit_cast <std::uint64_t> (x)
+            == std::bit_cast <std::uint64_t> (y);
+    }
+    else if constexpr (is_dual_v <X>)
+    {
+        if (not same_limit (x.value, y.value))
+        {
+            return false;
+        }
+        for (std::size_t i = 0; i < x.differentials.size (); ++i)
+        {
+            if (not same_limit (x.differentials[i], y.differentials[i]))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+    else
+    {
+        return (x == y and std::signbit (x) == std::signbit (y))
+            or (std::isnan (x) and std::isnan (y));
+    }
+}
+
+// The limits of dual_t <N, T> are those of T: its members are T's, its
+// functions give the duals of T's values, with zero differentials.
+    template <std::size_t N, class T>
+    void
+check_limits ()
+{
+        using
+    dual_limits = std::numeric_limits <dual_t <N, T>>;
+        using
+    value_limits = std::numeric_limits <T>;
+    static_assert (dual_limits::is_specialized);
+#   define CHECK_MEMBER(m)                                                  \
+    static_assert (std::is_same_v <                                         \
+          decltype (dual_limits::m)                                         \
+        , decltype (value_limits::m)                                        \
+    >);                                                                     \
+    CHECK(dual_limits::m == value_limits::m);
+    CHECK_MEMBER(digits)
+    CHECK_MEMBER(digits10)
+    CHECK_MEMBER(max_digits10)
+    CHECK_MEMBER(is_signed)
+    CHECK_MEMBER(is_integer)
+    CHECK_MEMBER(is_exact)
+    CHECK_MEMBER(radix)
+    CHECK_MEMBER(min_exponent)
+    CHECK_MEMBER(min_exponent10)
+    CHECK_MEMBER(max_exponent)
+    CHECK_MEMBER(max_exponent10)
+    CHECK_MEMBER(has_infinity)
+    CHECK_MEMBER(has_quiet_NaN)
+    CHECK_MEMBER(has_signaling_NaN)
+    CHECK_MEMBER(has_denorm)
+    CHECK_MEMBER(has_denorm_loss)
+    CHECK_MEMBER(is_iec559)
+    CHECK_MEMBER(is_bounded)
+    CHECK_MEMBER(is_modulo)
+    CHECK_MEMBER(traps)
+    CHECK_MEMBER(tinyness_before)
+    CHECK_MEMBER(round_style)
+#   undef CHECK_MEMBER
+#   define CHECK_FUNCTION(f)                                                \
+    {                                                                       \
+        static_assert (std::is_same_v <                                     \
+              decltype (dual_limits::f ())                                  \
+            , dual_t <N, T>                                                 \
+        >);                                                                 \
+        static_assert (noexcept (dual_limits::f ()));                       \
+            constexpr auto                                                  \
+        value = dual_limits::f ();                                          \
+        CHECK(same_limit (value, dual_t <N, T> { value_limits::f () }));    \
+    }
+    CHECK_FUNCTION(min)
+    CHECK_FUNCTION(max)
+    CHECK_FUNCTION(lowest)
+    CHECK_FUNCTION(epsilon)
+    CHECK_FUNCTION(round_error)
+    CHECK_FUNCTION(infinity)
+    CHECK_FUNCTION(quiet_NaN)
+    CHECK_FUNCTION(signaling_NaN)
+    CHECK_FUNCTION(denorm_min)
+#   undef CHECK_FUNCTION
+}
+
+// Newton's iteration for the square root of a, stopped by a test on the
+// residual relative to epsilon, as generic code would write it: it is never
+// met where epsilon is zero (the residual is rarely exactly zero). The
+// number of iterations, or 0 if the test isn't met in 20.
+    template <class T>
+    int
+square_root_iterations (T const& a, T& x)
+{
+        auto const
+    epsilon = std::numeric_limits <T>::epsilon ();
+    x = a;
+    for (int i = 1; i <= 20; ++i)
+    {
+        x = (x + a / x) / 2;
+        if (abs (x * x - a) <= 2 * epsilon * a)
+        {
+            return i;
+        }
+    }
+    return 0;
+}
+
+TEST_CASE("numeric_limits")
+{
+    SUBCASE("duals of floating-point types")
+    {
+        check_limits <3, float> ();
+        check_limits <3, double> ();
+        check_limits <3, long double> ();
+        check_limits <1, double> ();
+        check_limits <0, double> ();
+        CHECK(std::numeric_limits <dual_t <2>>::epsilon ().value != 0);
+        CHECK(isnan (std::numeric_limits <dual_t <2>>::quiet_NaN ()));
+    }
+    SUBCASE("duals of duals")
+    {
+        check_limits <2, dual_t <3>> ();
+        check_limits <2, dual_t <1, dual_t <2, float>>> ();
+            using
+        limits = std::numeric_limits <dual_t <2, dual_t <3>>>;
+        CHECK(
+               limits::epsilon ().value.value
+            == std::numeric_limits <double>::epsilon ()
+        );
+    }
+    SUBCASE("cv-qualified duals as for any type")
+    {
+            using
+        limits = std::numeric_limits <dual_t <2> const volatile>;
+        static_assert (limits::is_specialized);
+        CHECK(same_limit (
+              limits::epsilon ()
+            , dual_t <2> { std::numeric_limits <double>::epsilon () }
+        ));
+    }
+    SUBCASE("a convergence test based on epsilon is met")
+    {
+        // The derivative of the square root of a is 1 / (2 sqrt (a)).
+        for (auto const value: { 2., 1.84, 3.32, 4.8, 50.17 })
+        {
+            INFO ("a = ", value);
+                auto const
+            a = independent_variable <1> (opaque <double> (value), 0);
+                auto
+            x = dual_t <1> {};
+                auto const
+            iterations = square_root_iterations (a, x);
+            CHECK(iterations > 0);
+                auto const
+            root = std::sqrt (a.value);
+            CHECK(within_ulps <double> (x.value, root, 1));
+            CHECK(within_ulps <double> (x.differentials[0], 1 / (2 * root), 4));
+        }
+    }
 }
