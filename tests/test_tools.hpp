@@ -229,18 +229,21 @@ second_order_checks
             auto const
         tolerance = ulps * std::numeric_limits <Real>::epsilon () * scale;
             constexpr auto
-        is_dual = [] (std::size_t i) { return ((Mask >> i) & 1u) != 0; };
+        is_dual_argument = [] (std::size_t i)
+        {
+            return ((Mask >> i) & 1u) != 0;
+        };
         for (std::size_t i = 0; i < K; ++i)
         {
                 auto const
-            partial = is_dual (i) ? partials[i] : Real {};
+            partial = is_dual_argument (i) ? partials[i] : Real {};
             INFO ("Partial derivative ", i);
             CHECK(within_ulps <Real> (r.value.differentials[i], partial, ulps));
             CHECK(within_ulps <Real> (r.differentials[i].value, partial, ulps));
             for (std::size_t j = 0; j < K; ++j)
             {
                     auto const
-                second_partial = is_dual (i) and is_dual (j)
+                second_partial = is_dual_argument (i) and is_dual_argument (j)
                     ? second_partials[i][j]
                     : Real {};
                     auto const&
@@ -255,7 +258,7 @@ second_order_checks
                     , " expected "
                     , second_partial
                 );
-                if (is_dual (i) and is_dual (j))
+                if (is_dual_argument (i) and is_dual_argument (j))
                 {
                     CHECK(std::abs (computed - second_partial) <= tolerance);
                 }
@@ -394,6 +397,9 @@ bottom <dual_t <N, T>>
         using
     type = typename bottom <T>::type;
 };
+    template <class T>
+    using
+bottom_t = typename bottom <T>::type;
     template <class X>
     auto
 value_of (X const& x)
@@ -417,7 +423,7 @@ converted (X const& x)
     }
     else
     {
-        return static_cast <typename bottom <Result>::type> (x);
+        return static_cast <bottom_t <Result>> (x);
     }
 }
 

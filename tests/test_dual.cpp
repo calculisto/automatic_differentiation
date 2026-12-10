@@ -40,13 +40,13 @@ has_any_comparison = requires (A const& a, B const& b) { a == b; }
     or requires (A const& a, B const& b) { b <=> a; }
     or requires (A const& a, B const& b) { a < b; };
     struct
-not_comparable
+not_comparable_t
 {};
 static_assert (comparable <dual_t <1>, dual_t <1>>);
 static_assert (comparable <dual_t <1>, dual_t <1, float>>);
 static_assert (comparable <dual_t <1>, double>);
 static_assert (comparable <dual_t <1>, int>);
-static_assert (not has_any_comparison <dual_t <1>, not_comparable>);
+static_assert (not has_any_comparison <dual_t <1>, not_comparable_t>);
 static_assert (not has_any_comparison <dual_t <1>, dual_t <2>>);
 
 // Arithmetic and the functions of several arguments exist only with duals of
@@ -83,7 +83,7 @@ has_any_operation = requires (A const& a, B const& b) { a + b; }
     or requires (A const& a, B const& b) { lerp (a, a, b); };
 static_assert (not has_any_operation <dual_t <1>, dual_t <2>>);
 static_assert (not has_any_operation <dual_t <1>, std::complex <double>>);
-static_assert (not has_any_operation <dual_t <1>, not_comparable>);
+static_assert (not has_any_operation <dual_t <1>, not_comparable_t>);
 static_assert (not has_any_comparison <dual_t <1>, std::complex <double>>);
 
 // The same for the comparison functions, except with the C runtime of
@@ -101,7 +101,7 @@ static_assert (not has_any_comparison_function <dual_t <1>, dual_t <2>>);
 static_assert (
     not has_any_comparison_function <dual_t <1>, std::complex <double>>
 );
-static_assert (not has_any_comparison_function <dual_t <1>, not_comparable>);
+static_assert (not has_any_comparison_function <dual_t <1>, not_comparable_t>);
 static_assert (
     not has_any_comparison_function <dual_t <2, dual_t <1>>, dual_t <1>>
 );
@@ -169,25 +169,25 @@ static_assert (
 // arithmetic types only.
     template <class T>
     struct
-generic_array
+generic_array_t
 {
         std::array <T, 2>
     elements;
 };
-#define GENERIC_ARRAY_OPERATOR(op)                                        \
-    template <class T, class U>                                           \
-    requires requires (T const& t, U const& u) { t op u; }                \
-    generic_array <decltype (std::declval <T> () op std::declval <U> ())> \
-operator op (generic_array <T> const& a, U const& b)                      \
-{                                                                         \
-    return { { a.elements[0] op b, a.elements[1] op b } };                \
-}                                                                         \
-    template <class T, class U>                                           \
-    requires requires (T const& t, U const& u) { u op t; }                \
-    generic_array <decltype (std::declval <U> () op std::declval <T> ())> \
-operator op (U const& a, generic_array <T> const& b)                      \
-{                                                                         \
-    return { { a op b.elements[0], a op b.elements[1] } };                \
+#define GENERIC_ARRAY_OPERATOR(op)                                          \
+    template <class T, class U>                                             \
+    requires requires (T const& t, U const& u) { t op u; }                  \
+    generic_array_t <decltype (std::declval <T> () op std::declval <U> ())> \
+operator op (generic_array_t <T> const& a, U const& b)                      \
+{                                                                           \
+    return { { a.elements[0] op b, a.elements[1] op b } };                  \
+}                                                                           \
+    template <class T, class U>                                             \
+    requires requires (T const& t, U const& u) { u op t; }                  \
+    generic_array_t <decltype (std::declval <U> () op std::declval <T> ())> \
+operator op (U const& a, generic_array_t <T> const& b)                      \
+{                                                                           \
+    return { { a op b.elements[0], a op b.elements[1] } };                  \
 }
 GENERIC_ARRAY_OPERATOR(+)
 GENERIC_ARRAY_OPERATOR(-)
@@ -204,12 +204,16 @@ gives = requires (A const& a, B const& b)
     { a * b } -> std::same_as <Result>;
     { a / b } -> std::same_as <Result>;
 };
-static_assert (
-    gives <generic_array <dual_t <1>>, dual_t <1>, generic_array <dual_t <1>>>
-);
-static_assert (
-    gives <dual_t <1>, generic_array <dual_t <1>>, generic_array <dual_t <1>>>
-);
+static_assert (gives <
+      generic_array_t <dual_t <1>>
+    , dual_t <1>
+    , generic_array_t <dual_t <1>>
+>);
+static_assert (gives <
+      dual_t <1>
+    , generic_array_t <dual_t <1>>
+    , generic_array_t <dual_t <1>>
+>);
 
 // The arithmetic is constexpr.
     constexpr auto
@@ -352,4 +356,23 @@ SUBCASE("Construction")
     CHECK(b.differentials[0] == 1);
     CHECK(b.differentials[1] == 0);
 }
+}
+
+TEST_CASE("is_dual")
+{
+    // As std::is_array for arrays: true whatever the cv-qualifiers, false for
+    // a reference.
+    static_assert (is_dual_v <dual_t <2>>);
+    static_assert (is_dual_v <dual_t <2> const>);
+    static_assert (is_dual_v <dual_t <2> volatile>);
+    static_assert (is_dual_v <dual_t <2> const volatile>);
+    static_assert (is_dual_v <dual_t <0>>);
+    static_assert (is_dual_v <dual_t <2, dual_t <3, float>>>);
+    static_assert (not is_dual_v <dual_t <2>&>);
+    static_assert (not is_dual_v <dual_t <2> const&>);
+    static_assert (not is_dual_v <double>);
+    static_assert (not is_dual_v <std::array <double, 2>>);
+    // The class derives from std::bool_constant, as std::is_array.
+    static_assert (std::is_base_of_v <std::true_type, is_dual <dual_t <2>>>);
+    static_assert (std::is_base_of_v <std::false_type, is_dual <double>>);
 }

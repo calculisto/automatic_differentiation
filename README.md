@@ -42,6 +42,8 @@ g = t * t * t;
   among `N`, with the value `x`: its differential number `i` is one.
 - `dual_cast <U> (d)` converts a dual to another type, as there is no
   converting constructor.
+- `is_dual_v <T>` (and the class `is_dual <T>`) tells whether `T` is a dual,
+  ignoring its cv-qualifiers.
 
 ## The operations
 - The arithmetic operators and compound assignment combine a dual with a dual

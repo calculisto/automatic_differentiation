@@ -17,13 +17,14 @@ calculisto::automatic_differentiation
 // range: the functions accept every argument, giving NaN where the result
 // isn't defined, as for numbers.
 
-    namespace
-detail
-{
-        template <class T>
-        constexpr bool
-    is_dual = false;
-} // namespace detail
+// Whether a type is a dual_t, ignoring its cv-qualifiers, as std::is_array
+// for arrays.
+    template <class X>
+    struct
+is_dual : std::false_type {};
+    template <class X>
+    inline constexpr bool
+is_dual_v = is_dual <X>::value;
 
 // The types a dual can be made of: the floating-point types, and the duals,
 // for higher derivatives (dual_t <N, dual_t <M>> gives the second
@@ -36,7 +37,7 @@ detail
 // (h^2 - x^2) / h^3, with h = hypot (x, y), which cancels where |x| >> |y|.
     template <class T>
     concept
-dual_value_type = std::floating_point <T> or detail::is_dual <T>;
+dual_value_type = std::floating_point <T> or is_dual_v <T>;
 
 // A number with its differentials with respect to N independent variables.
 // It is an aggregate, like std::array: dual_t <N> {} is zero, dual_t <N> { x }
@@ -64,13 +65,22 @@ dual_t
     template <class T, std::size_t N>
 dual_t (T, std::array <T, N>) -> dual_t <N, T>;
 
+    template <std::size_t N, class T>
+    struct
+is_dual <dual_t <N, T>> : std::true_type {};
+    template <std::size_t N, class T>
+    struct
+is_dual <dual_t <N, T> const> : std::true_type {};
+    template <std::size_t N, class T>
+    struct
+is_dual <dual_t <N, T> volatile> : std::true_type {};
+    template <std::size_t N, class T>
+    struct
+is_dual <dual_t <N, T> const volatile> : std::true_type {};
+
     namespace
 detail
 {
-        template <std::size_t N, class T>
-        constexpr bool
-    is_dual <dual_t <N, T>> = true;
-
     // The floating-point type at the bottom of T: T itself, or that of the
     // value of a dual.
         template <class T>
@@ -96,7 +106,7 @@ detail
         constexpr floating_point_type_t <T>
     floating_point_value (T const& x) noexcept
     {
-        if constexpr (is_dual <T>)
+        if constexpr (is_dual_v <T>)
         {
             return floating_point_value (x.value);
         }
@@ -124,7 +134,7 @@ detail
         constexpr bool
     is_exactly_zero (T const& x) noexcept
     {
-        if constexpr (is_dual <T>)
+        if constexpr (is_dual_v <T>)
         {
             if (not is_exactly_zero (x.value))
             {
@@ -256,7 +266,7 @@ detail
         constexpr auto
     value_of (X const& x) noexcept
     {
-        if constexpr (is_dual <X>)
+        if constexpr (is_dual_v <X>)
         {
             return x.value;
         }
@@ -273,7 +283,7 @@ detail
         constexpr auto
     convert (X const& x) noexcept
     {
-        if constexpr (is_dual <X>)
+        if constexpr (is_dual_v <X>)
         {
             return dual_cast <Result> (x);
         }
@@ -297,7 +307,7 @@ detail
     // both are duals of the same structure.
         template <class X, class Y>
         constexpr bool
-    compatible = not is_dual <X> or not is_dual <Y>;
+    compatible = not is_dual_v <X> or not is_dual_v <Y>;
 
         template <std::size_t N, class T, class U>
         constexpr bool
@@ -316,8 +326,8 @@ detail
     // numbers of the arithmetic types, and duals of the same structure.
         template <class... X>
         concept
-    dual_arguments = (is_dual <X> or ...)
-        and ((is_dual <X> or arithmetic <X>) and ...)
+    dual_arguments = (is_dual_v <X> or ...)
+        and ((is_dual_v <X> or arithmetic <X>) and ...)
         and all_compatible <X...>;
 
     // The number of differentials of the duals among X, which is the same
@@ -329,7 +339,7 @@ detail
     // The term of the differentials of a function for one of its arguments,
     // x: its differentials, each transformed by f, or nothing for a number.
         struct
-    no_term
+    no_term_t
     {};
 
         template <class D, class F>
@@ -346,7 +356,7 @@ detail
         constexpr auto
     term (X const& x, F f) noexcept
     {
-        if constexpr (is_dual <X>)
+        if constexpr (is_dual_v <X>)
         {
             return term_t <typename X::differentials_type, F> {
                   x.differentials
@@ -355,7 +365,7 @@ detail
         }
         else
         {
-            return no_term {};
+            return no_term_t {};
         }
     }
 
@@ -377,7 +387,7 @@ detail
                 auto const
             add = [&] <class T> (T const& t)
             {
-                if constexpr (not std::same_as <T, no_term>)
+                if constexpr (not std::same_as <T, no_term_t>)
                 {
                     if (not is_exactly_zero (t.differentials[i]))
                     {
@@ -1264,7 +1274,7 @@ pow (A const& a, B const& b) noexcept
         auto const
     partial_x = [&]
     {
-        if constexpr (detail::is_dual <A>)
+        if constexpr (is_dual_v <A>)
         {
             return detail::pow_partial_base <result_t> (x_value, y_value);
         }
@@ -1276,7 +1286,7 @@ pow (A const& a, B const& b) noexcept
         auto const
     partial_y = [&]
     {
-        if constexpr (detail::is_dual <B>)
+        if constexpr (is_dual_v <B>)
         {
             return detail::pow_partial_exponent (x_value, p);
         }
@@ -1324,7 +1334,7 @@ detail
         T
     exp_minus_square (T const& x) noexcept
     {
-        if constexpr (is_dual <T>)
+        if constexpr (is_dual_v <T>)
         {
                 auto const
             e = exp_minus_square (x.value);
