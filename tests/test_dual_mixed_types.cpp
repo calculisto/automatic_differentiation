@@ -4,26 +4,26 @@
 
 TEST_CASE("Mixed types")
 {
-        const auto
+        auto const
     dual_float = dual_t <2, float> { opaque <float> (0.7), { 2, -3 } };
-        const auto
+        auto const
     dual_double = dual_t <2, double> { opaque <double> (1.3), { -0.5, 5 } };
-        const auto
+        auto const
     dual_long_double = dual_t <2, long double> {
           opaque <long double> (0.4)
         , { 1, 0.25 }
     };
-        const auto
+        auto const
     float_number = opaque <float> (0.6);
-        const auto
+        auto const
     double_number = opaque <double> (1.7);
-        const auto
+        auto const
     long_double_number = opaque <long double> (0.9);
-        const auto
+        auto const
     int_number = opaque <int> (2);
 SUBCASE("dual_cast")
 {
-        const auto
+        auto const
     d = dual_cast <double> (dual_float);
     static_assert (std::same_as <decltype (d), dual_t <2, double> const>);
     CHECK(d.value == static_cast <double> (dual_float.value));
@@ -32,7 +32,7 @@ SUBCASE("dual_cast")
     static_assert (has_dual_cast <dual_t <2, float>, long double>);
     static_assert (not has_dual_cast <dual_t <2, float>, int>);
 }
-    const auto
+    auto const
 check_all_pairs = [&] (auto f)
 {
     check_mixed (f, dual_float, dual_double);
@@ -65,7 +65,7 @@ SUBCASE("Functions of two arguments")
 }
 SUBCASE("Functions of two arguments of <cmath>, after pow")
 {
-        const auto
+        auto const
     remquo_value = [] (auto const&... arguments)
     {
             using std::remquo;
@@ -93,7 +93,7 @@ SUBCASE("Comparison functions")
 }
 SUBCASE("Functions of three arguments")
 {
-        const auto
+        auto const
     check_combinations = [&] (auto f)
     {
         check_mixed (f, dual_float, dual_double, dual_long_double);
@@ -117,7 +117,7 @@ SUBCASE("Nested duals")
     nested_float_t = dual_t <2, dual_t <2, float>>;
         using
     nested_double_t = dual_t <2, dual_t <2, double>>;
-        const auto
+        auto const
     nested_float = nested_float_t {
           { opaque <float> (0.7), { 2, -3 } }
         , {
@@ -125,12 +125,12 @@ SUBCASE("Nested duals")
             , dual_t <2, float> { -2, { 0, 4 } }
           }
     };
-        const auto
+        auto const
     nested_double = nested_double_t {
           { opaque <double> (1.3), { -0.5, 5 } }
         , { dual_t <2> { 3, { 0, -1 } }, dual_t <2> { 0.25, { 2, 0 } } }
     };
-        const auto
+        auto const
     d = dual_cast <dual_t <2, double>> (nested_float);
     static_assert (std::same_as <decltype (d), nested_double_t const>);
     CHECK(d.value.value == static_cast <double> (nested_float.value.value));
@@ -176,7 +176,7 @@ SUBCASE("A dual of float and an int")
 {
     // As with numbers, an int gives a float, here without the warning that
     // -Wconversion gives for a float and a non-constant int.
-        const auto
+        auto const
     r = dual_float * int_number;
     static_assert (std::same_as <decltype (r), dual_t <2, float> const>);
     CHECK(r.value == dual_float.value * static_cast <float> (int_number));
@@ -188,7 +188,7 @@ SUBCASE("Compound assignment")
         auto
     d = dual_float;
     d += double_number;
-        const auto
+        auto const
     sum = static_cast <float> (dual_float.value + double_number);
     CHECK(d.value == sum);
     d -= double_number;

@@ -13,20 +13,20 @@ operations: there is no step, unlike finite differences.
 
 // f (x, y) = x sin (y) + exp (x y) and its gradient, at (1, 2): the
 // independent variables number 0 and 1 among 2.
-    const auto
+    auto const
 x = independent_variable <2> (1., 0);
-    const auto
+    auto const
 y = independent_variable <2> (2., 1);
-    const auto
+    auto const
 f = x * sin (y) + exp (x * y);
 // f.value is 8.29835, f.differentials[0], df/dx, is 15.6874, and
 // f.differentials[1], df/dy, is 6.97291.
 
 // The second derivative of g (t) = t^3, at 2: a dual of duals, whose value is
 // itself an independent variable.
-    const auto
+    auto const
 t = independent_variable <1, dual_t <1>> (independent_variable <1> (2., 0), 0);
-    const auto
+    auto const
 g = t * t * t;
 // g.value.value is 8, g.differentials[0].value, g', is 12, and
 // g.differentials[0].differentials[0], g'', is 12.

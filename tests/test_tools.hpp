@@ -100,7 +100,7 @@ function_checks
         , std::index_sequence <I...>
     ){
         INFO ("Duals: mask ", Mask);
-            const auto
+            auto const
         r = f (argument <Mask, I, K> (x[I])...);
         static_assert (std::same_as <decltype (r), dual_t <K + 2, Real> const>);
         CHECK(r.value == f (x[I]...));
@@ -125,7 +125,7 @@ function_checks
                     , 2 * partials[i]
                     , ulps
                 ));
-                    const auto
+                    auto const
                 term = static_cast <Real> (shared_seeds[i]) * partials[i];
                 shared += term;
                 magnitude += std::abs (term);
@@ -207,7 +207,7 @@ second_order_checks
         , std::index_sequence <I...>
     ){
         INFO ("Nested duals: mask ", Mask);
-            const auto
+            auto const
         r = f (argument <Mask, I, K> (x[I])...);
         static_assert (
             std::same_as <decltype (r), dual_t <K, dual_t <K, Real>> const>
@@ -226,24 +226,24 @@ second_order_checks
                 scale = std::max (scale, std::abs (second_partial));
             }
         }
-            const auto
+            auto const
         tolerance = ulps * std::numeric_limits <Real>::epsilon () * scale;
             constexpr auto
         is_dual = [] (std::size_t i) { return ((Mask >> i) & 1u) != 0; };
         for (std::size_t i = 0; i < K; ++i)
         {
-                const auto
+                auto const
             partial = is_dual (i) ? partials[i] : Real {};
             INFO ("Partial derivative ", i);
             CHECK(within_ulps <Real> (r.value.differentials[i], partial, ulps));
             CHECK(within_ulps <Real> (r.differentials[i].value, partial, ulps));
             for (std::size_t j = 0; j < K; ++j)
             {
-                    const auto
+                    auto const
                 second_partial = is_dual (i) and is_dual (j)
                     ? second_partials[i][j]
                     : Real {};
-                    const auto&
+                    auto const&
                 computed = r.differentials[i].differentials[j];
                 INFO (
                       "Second partial derivative "
@@ -338,11 +338,11 @@ check_unary_function (
 ){
     for (auto const point: points)
     {
-            const auto
+            auto const
         x = opaque <Real> (point);
         check_function (f, std::array { x }, std::array { derivative (x) });
         INFO ("Second derivative at x = ", x);
-            const auto
+            auto const
         r = f (independent_variable <1, dual_t <1, Real>> (
               independent_variable <1, Real> (x, 0)
             , 0
@@ -464,7 +464,7 @@ check_mixed (F f, X const&... arguments)
 {
         using
     result_t = decltype (f (value_of (arguments)...));
-        const auto
+        auto const
     r = f (arguments...);
     static_assert (std::same_as <decltype (r), dual_t <2, result_t> const>);
     CHECK(identical (r, f (converted <result_t> (arguments)...)));

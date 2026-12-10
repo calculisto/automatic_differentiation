@@ -8,22 +8,22 @@ SUBCASE("Functions of one argument")
 {
     // 1 / sqrt (1 - x^2), with (1 - x) (1 + x) rather than 1 - x^2, which
     // cancels near |x| = 1.
-        const auto
+        auto const
     inverse_sqrt_one_minus_square = [] (Real x)
     {
         return 1 / std::sqrt ((1 - x) * (1 + x));
     };
-        const auto
+        auto const
     cube = [] (Real x)
     {
         return x * x * x;
     };
-        const auto
+        auto const
     sign = [] (Real x)
     {
         return x < 0 ? Real { -1 } : Real { 1 };
     };
-        const auto
+        auto const
     zero = [] (Real)
     {
         return Real {};
@@ -31,11 +31,11 @@ SUBCASE("Functions of one argument")
     // The constants of std::numbers, which the functions use: with libc++
     // before LLVM 24, those of long double are only as accurate as a double
     // (llvm/llvm-project#188079), and the derivatives with them.
-        const auto
+        auto const
     ln2 = std::numbers::ln2_v <Real>;
-        const auto
+        auto const
     ln10 = std::numbers::ln10_v <Real>;
-        const auto
+        auto const
     inv_sqrtpi = std::numbers::inv_sqrtpi_v <Real>;
     SUBCASE("acos")
     {
@@ -223,15 +223,15 @@ SUBCASE("Functions of one argument")
         {
             for (auto const point: { -5.87, -4.85, 3.3, 5.5 })
             {
-                    const auto
+                    auto const
                 x = opaque <float> (point);
                 INFO ("x = ", x);
-                    const auto
+                    auto const
                 expected = static_cast <float> (
                     2 * std::numbers::inv_sqrtpi
                         * std::exp (-static_cast <double> (x) * x)
                 );
-                    const auto
+                    auto const
                 variable = independent_variable <1, float> (x, 0);
                 CHECK(within_ulps <float> (
                       erf (variable).differentials[0]
@@ -266,7 +266,7 @@ SUBCASE("abs and fabs at 0")
     // The derivative is that of the sign of the zero.
     for (auto const& [x, derivative]: { std::pair { 0., 1. }, { -0., -1. } })
     {
-            const auto
+            auto const
         variable = independent_variable <1, Real> (opaque <Real> (x), 0);
         CHECK(abs (variable).differentials[0]
             == static_cast <Real> (derivative));
@@ -284,13 +284,13 @@ SUBCASE("Functions of two arguments")
             , { -2., 0.5 }
         })
         {
-                const auto
+                auto const
             y = opaque <Real> (y0);
-                const auto
+                auto const
             x = opaque <Real> (x0);
-                const auto
+                auto const
             r2 = x * x + y * y;
-                const auto
+                auto const
             r4 = r2 * r2;
             check_function (FUNCTION (atan2)
                 , std::array { y, x }
@@ -310,13 +310,13 @@ SUBCASE("Functions of two arguments")
             , { 0.5, -2. }
         })
         {
-                const auto
+                auto const
             x = opaque <Real> (x0);
-                const auto
+                auto const
             y = opaque <Real> (y0);
-                const auto
+                auto const
             h = std::hypot (x, y);
-                const auto
+                auto const
             h3 = h * h * h;
             check_function (FUNCTION (hypot)
                 , std::array { x, y }
@@ -336,13 +336,13 @@ SUBCASE("Functions of two arguments")
             , { 3., 0.5 }
         })
         {
-                const auto
+                auto const
             x = opaque <Real> (x0);
-                const auto
+                auto const
             y = opaque <Real> (y0);
-                const auto
+                auto const
             log_x = std::log (x);
-                const auto
+                auto const
             cross = std::pow (x, y - 1) * (1 + y * log_x);
             check_function (FUNCTION (pow)
                 , std::array { x, y }
@@ -362,7 +362,7 @@ SUBCASE("Functions of two arguments of <cmath>, after pow")
 {
         using
     second_partials_t = std::array <std::array <Real, 2>, 2>;
-        const auto
+        auto const
     remquo_value = [] (auto const&... arguments)
     {
             using std::remquo;
@@ -379,14 +379,14 @@ SUBCASE("Functions of two arguments of <cmath>, after pow")
         , { 7.9, 2. }
     })
     {
-            const auto
+            auto const
         x = opaque <Real> (x0);
-            const auto
+            auto const
         y = opaque <Real> (y0);
         INFO ("x = ", x, ", y = ", y);
-            const auto
+            auto const
         truncated = std::trunc (x / y);
-            const auto
+            auto const
         nearest = std::nearbyint (x / y);
         check_function (
               FUNCTION (fmod)
@@ -414,12 +414,12 @@ SUBCASE("Functions of two arguments of <cmath>, after pow")
         , { -2., -3. }
     })
     {
-            const auto
+            auto const
         x = opaque <Real> (x0);
-            const auto
+            auto const
         y = opaque <Real> (y0);
         INFO ("x = ", x, ", y = ", y);
-            const auto
+            auto const
         sign = (x < 0) == (y < 0) ? Real { 1 } : Real { -1 };
         check_function (
               FUNCTION (copysign)
@@ -427,7 +427,7 @@ SUBCASE("Functions of two arguments of <cmath>, after pow")
             , std::array { sign, Real {} }
             , second_partials_t {}
         );
-            const auto
+            auto const
         x_larger = x > y;
         check_function (FUNCTION (fdim), std::array { x, y }
             , x_larger ? std::array <Real, 2> { 1, -1 } : std::array <Real, 2> {
@@ -456,13 +456,13 @@ SUBCASE("fmax, fmin and fdim where the arguments are equal, or NaN")
 {
     // The derivative is that of the first argument where they are equal, and
     // that of the one that isn't NaN where one is; that of fdim is zero.
-        const auto
+        auto const
     nan = std::numeric_limits <Real>::quiet_NaN ();
-        const auto
+        auto const
     x = independent_variable <2, Real> (opaque <Real> (2), 0);
-        const auto
+        auto const
     y = independent_variable <2, Real> (opaque <Real> (2), 1);
-        const auto
+        auto const
     z = independent_variable <2, Real> (nan, 1);
     for (auto const& r: {
           fmax (x, y)
@@ -487,15 +487,15 @@ SUBCASE("Functions of three arguments")
 {
     SUBCASE("hypot")
     {
-            const auto
+            auto const
         x = std::array {
               opaque <Real> (2.)
             , opaque <Real> (-1.)
             , opaque <Real> (3.)
         };
-            const auto
+            auto const
         h = std::hypot (x[0], x[1], x[2]);
-            const auto
+            auto const
         h3 = h * h * h;
         check_function (FUNCTION (hypot), x
             , std::array { x[0] / h, x[1] / h, x[2] / h }
@@ -521,7 +521,7 @@ SUBCASE("Functions of three arguments")
 }
 SUBCASE("Functions of three arguments of <cmath>")
 {
-        const auto
+        auto const
     x = std::array {
           opaque <Real> (2.)
         , opaque <Real> (-3.)
@@ -535,7 +535,7 @@ SUBCASE("Functions of three arguments of <cmath>")
             , std::array <Real, 3> { 0, 0, 0 }
           }
     );
-        const auto
+        auto const
     t = std::array {
           opaque <Real> (1.)
         , opaque <Real> (3.)
@@ -554,15 +554,15 @@ SUBCASE("Functions with an exponent, frexp and modf")
 {
     for (auto const point: { 0.75, -3.5, 1e-3, 1e3 })
     {
-            const auto
+            auto const
         x = opaque <Real> (point);
         INFO ("x = ", x);
-            const auto
+            auto const
         variable = independent_variable <2, Real> (x, 0);
         for (auto const n: { 0, 3, -5, 40 })
         {
             INFO ("n = ", n);
-                const auto
+                auto const
             scaled = std::ldexp (Real { 1 }, n);
             for (auto const& r: {
                   ldexp (variable, n)
@@ -579,7 +579,7 @@ SUBCASE("Functions with an exponent, frexp and modf")
         exponent;
             int
         expected_exponent;
-            const auto
+            auto const
         mantissa = frexp (variable, &exponent);
         CHECK(mantissa.value == std::frexp (x, &expected_exponent));
         CHECK(exponent == expected_exponent);
@@ -589,7 +589,7 @@ SUBCASE("Functions with an exponent, frexp and modf")
         integral_part = dual_t <2, Real> { 0, { 5, 5 } };
             Real
         expected_integral_part;
-            const auto
+            auto const
         fractional_part = modf (variable, &integral_part);
         CHECK(fractional_part.value == std::modf (x, &expected_integral_part));
         CHECK(fractional_part.differentials[0] == 1);
@@ -622,26 +622,26 @@ SUBCASE("Functions constant between their jumps")
     nested_real_t = dual_t <2, dual_t <2, Real>>;
     for (auto const point: { 2.5, -2.5, 1.3, -0.7, 3., 0.5, 1e3 })
     {
-            const auto
+            auto const
         x = opaque <Real> (point);
         INFO ("x = ", x);
-            const auto
+            auto const
         variable = independent_variable <2, Real> (x, 0);
-            const auto
+            auto const
         nested = independent_variable <2, dual_t <2, Real>> (
               independent_variable <2, Real> (x, 0)
             , 1
         );
-            const auto
+            auto const
         check = [&] (auto f)
         {
-                const auto
+                auto const
             r = f (variable);
             static_assert (std::same_as <decltype (r), dual_t <2, Real> const>);
             CHECK(r.value == f (x));
             CHECK(r.differentials[0] == 0);
             CHECK(r.differentials[1] == 0);
-                const auto
+                auto const
             r_nested = f (nested);
             static_assert (
                 std::same_as <decltype (r_nested), nested_real_t const>
@@ -655,10 +655,10 @@ SUBCASE("Functions constant between their jumps")
         check (FUNCTION (rint));
         check (FUNCTION (round));
         check (FUNCTION (trunc));
-            const auto
+            auto const
         check_integer = [&] (auto f)
         {
-                const auto
+                auto const
             r = f (variable);
             static_assert (
                 std::same_as <decltype (f (variable)), decltype (f (x))>
@@ -676,9 +676,9 @@ SUBCASE("Functions constant between their jumps")
 SUBCASE("Classification and comparison")
 {
     // Of the values, whatever the differentials.
-        const auto
+        auto const
     nan = std::numeric_limits <Real>::quiet_NaN ();
-        const auto
+        auto const
     inf = std::numeric_limits <Real>::infinity ();
     for (auto const value: {
           Real { 1 }
@@ -692,7 +692,7 @@ SUBCASE("Classification and comparison")
         INFO ("value = ", value);
         for (auto const differential: { Real { 0 }, Real { 1 }, nan, inf })
         {
-                const auto
+                auto const
             a = dual_t <2, Real> { opaque <Real> (value), { differential, 0 } };
             CHECK(fpclassify (a) == std::fpclassify (value));
             CHECK(isfinite (a) == std::isfinite (value));
@@ -704,7 +704,7 @@ SUBCASE("Classification and comparison")
                 == std::isnan (value));
             for (auto const other: { Real { 1 }, Real { 2 }, nan })
             {
-                    const auto
+                    auto const
                 b = dual_t <2, Real> {
                       opaque <Real> (other)
                     , { 0, differential }
@@ -728,13 +728,13 @@ SUBCASE("A zero differential stays zero")
     // rather than giving NaN (0 times infinity), as in pow: a constant
     // doesn't change a derivative. The other differentials follow the
     // mathematics.
-        const auto
+        auto const
     inf = std::numeric_limits <Real>::infinity ();
-        const auto
+        auto const
     check = [&] (auto f, double point, Real derivative)
     {
         INFO ("At ", point);
-            const auto
+            auto const
         r = f (independent_variable <2, Real> (opaque <Real> (point), 0));
         CHECK(r.differentials[0] == derivative);
         CHECK(r.differentials[1] == 0);
@@ -760,11 +760,11 @@ SUBCASE("A zero differential stays zero")
     check (FUNCTION (sinh), 1e5, inf);
 
     // At the origin, the derivatives of atan2 and hypot are NaN (0 / 0).
-        const auto
+        auto const
     x = independent_variable <3, Real> (opaque <Real> (0), 0);
-        const auto
+        auto const
     y = independent_variable <3, Real> (opaque <Real> (0), 1);
-        const auto
+        auto const
     zero = opaque <Real> (0);
     for (auto const& r: {
           atan2 (x, y), hypot (x, y), hypot (x, y, zero)
@@ -788,13 +788,13 @@ SUBCASE("Signed zeros, as with a number")
     // A function of duals gives the same zeros as with a number in place of
     // a dual whose differential is zero: the terms whose differential is
     // zero are skipped, not added, which would turn a -0 into +0.
-        const auto
+        auto const
     zero = opaque <Real> (0);
     {
         // d hypot (a, b) / db = b / h = 0, times the differential -1.
-            const auto
+            auto const
         a = dual_t <2, Real> { opaque <Real> (3), { 1, 0 } };
-            const auto
+            auto const
         b = dual_t <2, Real> { zero, { 0, -1 } };
         CHECK(hypot (a, b).differentials[1] == 0);
         CHECK(std::signbit (hypot (a, b).differentials[1])
@@ -803,9 +803,9 @@ SUBCASE("Signed zeros, as with a number")
     }
     {
         // d atan2 (y, x) / dx = -y / (x^2 + y^2) = -0.
-            const auto
+            auto const
         y = dual_t <2, Real> { zero, { 1, 0 } };
-            const auto
+            auto const
         x = dual_t <2, Real> { opaque <Real> (2), { 0, 1 } };
         CHECK(std::signbit (atan2 (y, x).differentials[1])
             == std::signbit (atan2 (y.value, x).differentials[1]));
@@ -821,12 +821,12 @@ SUBCASE("pow at the boundaries of its domain")
     // not real around b, even where pow (a, b) underflows to zero; zero for
     // a = 0 and b > 0, and for a = +inf and b < 0, where pow (a, b) is zero
     // around b; and -inf at 0^0 (log (0) times pow (0, 0) = 1).
-        const auto
+        auto const
     nan = std::numeric_limits <Real>::quiet_NaN ();
-        const auto
+        auto const
     inf = std::numeric_limits <Real>::infinity ();
     // Equal, with the same sign for zeros, or both NaN.
-        const auto
+        auto const
     same = [] (Real result, Real expected)
     {
         if (std::isnan (expected))
@@ -855,14 +855,14 @@ SUBCASE("pow at the boundaries of its domain")
         , point_t { 0,   2,      0,   0 }
         , point_t { inf, -1,     -0., 0 }
     }){
-            const auto
+            auto const
         a = opaque <Real> (a0);
-            const auto
+            auto const
         b = opaque <Real> (b0);
         INFO ("a = ", a, ", b = ", b);
         // With an unused differential, which must stay zero.
         {
-                const auto
+                auto const
             r = pow (
                   independent_variable <3, Real> (a, 0)
                 , independent_variable <3, Real> (b, 1)
@@ -906,12 +906,12 @@ SUBCASE("pow with nested duals")
     {
         // a = 2 + s t, whose differential t ds is zero at t = 0, but not its
         // derivative with respect to t: d2/dt ds pow (a, 3) = 3 a^2 = 12.
-            const auto
+            auto const
         a = nested_real_t {
               inner_t { opaque <Real> (2) }
             , { inner_t { 0, { 1 } } }
         };
-            const auto
+            auto const
         three = nested_real_t { inner_t { 3 } };
         CHECK(pow (a, 3).differentials[0].differentials[0] == 12);
         CHECK(pow (a, three).differentials[0].differentials[0] == 12);
@@ -919,9 +919,9 @@ SUBCASE("pow with nested duals")
     {
         // a = 2 + s and b = t: b is zero, but not its derivative, so that
         // b pow (a, b - 1) is not zero: d2/dt ds pow (a, b) = 1 / a = 0.5.
-            const auto
+            auto const
         a = nested_real_t { inner_t { opaque <Real> (2) }, { inner_t { 1 } } };
-            const auto
+            auto const
         b = nested_real_t { inner_t { 0, { 1 } } };
         CHECK(pow (a, b).differentials[0].differentials[0] == Real { 0.5 });
     }

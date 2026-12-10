@@ -240,7 +240,7 @@ static_assert (
 static_assert ([]
 {
     // The second derivative of x^3 at 3: 6 x = 18.
-        const auto
+        auto const
     x = independent_variable <1, dual_t <1>> (
           independent_variable <1> (3., 0)
         , 0
@@ -345,7 +345,7 @@ SUBCASE("Construction")
 
     // An independent variable: its differential with respect to itself is
     // one.
-        const auto
+        auto const
     b = independent_variable <2> (25., 0);
     static_assert (std::same_as <decltype (b), dual_t <2> const>);
     CHECK(b.value == 25);

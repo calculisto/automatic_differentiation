@@ -225,7 +225,7 @@ independent_variable (std::type_identity_t <T> value, std::size_t index)
     constexpr dual_t <N, U>
 dual_cast (dual_t <N, T> const& a) noexcept
 {
-        const auto
+        auto const
     convert = [] (T const& x) -> U
     {
         if constexpr (std::floating_point <U>)
@@ -374,7 +374,7 @@ detail
         {
                 auto
             first = true;
-                const auto
+                auto const
             add = [&] <class T> (T const& t)
             {
                 if constexpr (not std::same_as <T, no_term>)
@@ -404,9 +404,9 @@ detail
     quotient (X const& x, Y const& y, R const& r) noexcept
     {
             using std::round;
-            const auto
+            auto const
         x_value = floating_point_value (value_of (x));
-            const auto
+            auto const
         y_value = floating_point_value (value_of (y));
         return round ((x_value - floating_point_value (r)) / y_value);
     }
@@ -477,7 +477,7 @@ operator + (dual_t <N, T> const& a, U const& b) noexcept
 {
         using
     result_t = decltype (a.value + b);
-        const auto
+        auto const
     x = dual_cast <result_t> (a);
     return dual_t {
           x.value + static_cast <detail::floating_point_type_t <result_t>> (b)
@@ -490,7 +490,7 @@ operator + (U const& a, dual_t <N, T> const& b) noexcept
 {
         using
     result_t = decltype (a + b.value);
-        const auto
+        auto const
     y = dual_cast <result_t> (b);
     return dual_t {
           static_cast <detail::floating_point_type_t <result_t>> (a) + y.value
@@ -504,9 +504,9 @@ operator + (dual_t <N, T> const& a, dual_t <N, U> const& b) noexcept
 {
         using
     result_t = decltype (a.value + b.value);
-        const auto
+        auto const
     x = dual_cast <result_t> (a);
-        const auto
+        auto const
     y = dual_cast <result_t> (b);
     return dual_t { 
           x.value + y.value
@@ -524,7 +524,7 @@ operator - (dual_t <N, T> const& a, U const& b) noexcept
 {
         using
     result_t = decltype (a.value - b);
-        const auto
+        auto const
     x = dual_cast <result_t> (a);
     return dual_t {
           x.value - static_cast <detail::floating_point_type_t <result_t>> (b)
@@ -537,7 +537,7 @@ operator - (U const& a, dual_t <N, T> const& b) noexcept
 {
         using
     result_t = decltype (a - b.value);
-        const auto
+        auto const
     y = dual_cast <result_t> (b);
     return dual_t {
           static_cast <detail::floating_point_type_t <result_t>> (a) - y.value
@@ -554,9 +554,9 @@ operator - (dual_t <N, T> const& a, dual_t <N, U> const& b) noexcept
 {
         using
     result_t = decltype (a.value - b.value);
-        const auto
+        auto const
     x = dual_cast <result_t> (a);
-        const auto
+        auto const
     y = dual_cast <result_t> (b);
     return dual_t { 
           x.value - y.value
@@ -574,9 +574,9 @@ operator * (dual_t <N, T> const& a, U const& b) noexcept
 {
         using
     result_t = decltype (a.value * b);
-        const auto
+        auto const
     x = dual_cast <result_t> (a);
-        const auto
+        auto const
     s = static_cast <detail::floating_point_type_t <result_t>> (b);
     return dual_t {
           x.value * s
@@ -592,9 +592,9 @@ operator * (U const& a, dual_t <N, T> const& b) noexcept
 {
         using
     result_t = decltype (a * b.value);
-        const auto
+        auto const
     s = static_cast <detail::floating_point_type_t <result_t>> (a);
-        const auto
+        auto const
     y = dual_cast <result_t> (b);
     return dual_t {
           s * y.value
@@ -611,9 +611,9 @@ operator * (dual_t <N, T> const& a, dual_t <N, U> const& b) noexcept
 {
         using
     result_t = decltype (a.value * b.value);
-        const auto
+        auto const
     x = dual_cast <result_t> (a);
-        const auto
+        auto const
     y = dual_cast <result_t> (b);
     return dual_t { 
           x.value * y.value
@@ -634,9 +634,9 @@ operator / (dual_t <N, T> const& a, U const& b) noexcept
 {
         using
     result_t = decltype (a.value / b);
-        const auto
+        auto const
     x = dual_cast <result_t> (a);
-        const auto
+        auto const
     s = static_cast <detail::floating_point_type_t <result_t>> (b);
     return dual_t { 
           x.value / s
@@ -652,9 +652,9 @@ operator / (U const& a, dual_t <N, T> const& b) noexcept
 {
         using
     result_t = decltype (a / b.value);
-        const auto
+        auto const
     s = static_cast <detail::floating_point_type_t <result_t>> (a);
-        const auto
+        auto const
     y = dual_cast <result_t> (b);
     return dual_t { 
           s / y.value
@@ -671,9 +671,9 @@ operator / (dual_t <N, T> const& a, dual_t <N, U> const& b) noexcept
 {
         using
     result_t = decltype (a.value / b.value);
-        const auto
+        auto const
     x = dual_cast <result_t> (a);
-        const auto
+        auto const
     y = dual_cast <result_t> (b);
     return dual_t { 
           x.value / y.value
@@ -743,7 +743,7 @@ acos (dual_t <N, T> const& a) noexcept
 {
         using std::acos, std::sqrt;
     // (1 - x) (1 + x) rather than 1 - x^2, which cancels near |x| = 1.
-        const auto
+        auto const
     root = sqrt ((1 - a.value) * (1 + a.value));
     return dual_t {
           acos (a.value)
@@ -759,7 +759,7 @@ asin (dual_t <N, T> const& a) noexcept
 {
         using std::asin, std::sqrt;
     // (1 - x) (1 + x) rather than 1 - x^2, which cancels near |x| = 1.
-        const auto
+        auto const
     root = sqrt ((1 - a.value) * (1 + a.value));
     return dual_t {
           asin (a.value)
@@ -774,7 +774,7 @@ asin (dual_t <N, T> const& a) noexcept
 atan (dual_t <N, T> const& a) noexcept
 {
         using std::atan;
-        const auto
+        auto const
     denominator = 1 + a.value * a.value;
     return dual_t {
           atan (a.value)
@@ -794,15 +794,15 @@ atan2 (A const& a, B const& b) noexcept
     result_t = decltype (atan2 (detail::value_of (a), detail::value_of (b)));
         constexpr auto
     n = detail::common_differentials_count <A, B>;
-        const auto
+        auto const
     y = detail::convert <result_t> (a);
-        const auto
+        auto const
     x = detail::convert <result_t> (b);
-        const auto
+        auto const
     y_value = detail::value_of (y);
-        const auto
+        auto const
     x_value = detail::value_of (x);
-        const auto
+        auto const
     tmp = x_value * x_value + y_value * y_value;
     return dual_t <n, result_t> {
           atan2 (y_value, x_value)
@@ -823,7 +823,7 @@ atan2 (A const& a, B const& b) noexcept
 cos (dual_t <N, T> const& a) noexcept
 {
         using std::cos, std::sin;
-        const auto
+        auto const
     sine = sin (a.value);
     return dual_t {
           cos (a.value)
@@ -838,7 +838,7 @@ cos (dual_t <N, T> const& a) noexcept
 sin (dual_t <N, T> const& a) noexcept
 {
         using std::sin, std::cos;
-        const auto
+        auto const
     cosine = cos (a.value);
     return dual_t {
           sin (a.value)
@@ -853,9 +853,9 @@ sin (dual_t <N, T> const& a) noexcept
 tan (dual_t <N, T> const& a) noexcept
 {
         using std::tan;
-        const auto
+        auto const
     tmp = tan (a.value);
-        const auto
+        auto const
     factor = 1 + tmp * tmp;
     return dual_t {
           tmp
@@ -871,7 +871,7 @@ acosh (dual_t <N, T> const& a) noexcept
 {
         using std::acosh, std::sqrt;
     // (x - 1) (x + 1) rather than x^2 - 1, which cancels near x = 1.
-        const auto
+        auto const
     root = sqrt ((a.value - 1) * (a.value + 1));
     return dual_t {
           acosh (a.value)
@@ -886,7 +886,7 @@ acosh (dual_t <N, T> const& a) noexcept
 asinh (dual_t <N, T> const& a) noexcept
 {
         using std::asinh, std::sqrt;
-        const auto
+        auto const
     root = sqrt (1 + a.value * a.value);
     return dual_t {
           asinh (a.value)
@@ -902,7 +902,7 @@ atanh (dual_t <N, T> const& a) noexcept
 {
         using std::atanh;
     // (1 - x) (1 + x) rather than 1 - x^2, which cancels near |x| = 1.
-        const auto
+        auto const
     denominator = (1 - a.value) * (1 + a.value);
     return dual_t {
           atanh (a.value)
@@ -917,7 +917,7 @@ atanh (dual_t <N, T> const& a) noexcept
 cosh (dual_t <N, T> const& a) noexcept
 {
         using std::cosh, std::sinh;
-        const auto
+        auto const
     hyperbolic_sine = sinh (a.value);
     return dual_t {
           cosh (a.value)
@@ -932,7 +932,7 @@ cosh (dual_t <N, T> const& a) noexcept
 sinh (dual_t <N, T> const& a) noexcept
 {
         using std::sinh, std::cosh;
-        const auto
+        auto const
     hyperbolic_cosine = cosh (a.value);
     return dual_t {
           sinh (a.value)
@@ -949,7 +949,7 @@ tanh (dual_t <N, T> const& a) noexcept
         using std::tanh, std::cosh;
     // 1 / cosh^2 rather than 1 - tanh^2, which cancels for large |x|, and
     // squaring 1 / cosh rather than cosh, which would overflow first.
-        const auto
+        auto const
     tmp = 1 / cosh (a.value);
     return dual_t {
           tanh (a.value)
@@ -964,7 +964,7 @@ tanh (dual_t <N, T> const& a) noexcept
 exp (dual_t <N, T> const& a) noexcept
 {
         using std::exp;
-        const auto
+        auto const
     tmp = exp (a.value);
     return dual_t {
           tmp
@@ -979,9 +979,9 @@ exp (dual_t <N, T> const& a) noexcept
 exp2 (dual_t <N, T> const& a) noexcept
 {
         using std::exp2;
-        const auto
+        auto const
     tmp = exp2 (a.value);
-        const auto
+        auto const
     ln2 = std::numbers::ln2_v <detail::floating_point_type_t <T>>;
     return dual_t {
           tmp
@@ -996,7 +996,7 @@ exp2 (dual_t <N, T> const& a) noexcept
 expm1 (dual_t <N, T> const& a) noexcept
 {
         using std::expm1, std::exp;
-        const auto
+        auto const
     exponential = exp (a.value);
     return dual_t {
           expm1 (a.value)
@@ -1024,7 +1024,7 @@ log (dual_t <N, T> const& a) noexcept
 log10 (dual_t <N, T> const& a) noexcept
 {
         using std::log10;
-        const auto
+        auto const
     ln10 = std::numbers::ln10_v <detail::floating_point_type_t <T>>;
     return dual_t {
           log10 (a.value)
@@ -1039,7 +1039,7 @@ log10 (dual_t <N, T> const& a) noexcept
 log1p (dual_t <N, T> const& a) noexcept
 {
         using std::log1p;
-        const auto
+        auto const
     denominator = a.value + 1;
     return dual_t {
           log1p (a.value)
@@ -1054,7 +1054,7 @@ log1p (dual_t <N, T> const& a) noexcept
 log2 (dual_t <N, T> const& a) noexcept
 {
         using std::log2;
-        const auto
+        auto const
     ln2 = std::numbers::ln2_v <detail::floating_point_type_t <T>>;
     return dual_t {
           log2 (a.value)
@@ -1069,9 +1069,9 @@ log2 (dual_t <N, T> const& a) noexcept
 cbrt (dual_t <N, T> const& a) noexcept
 {
         using std::cbrt;
-        const auto
+        auto const
     tmp = cbrt (a.value);
-        const auto
+        auto const
     denominator = 3 * tmp * tmp;
     return dual_t {
           tmp
@@ -1090,7 +1090,7 @@ cbrt (dual_t <N, T> const& a) noexcept
 abs (dual_t <N, T> const& a) noexcept
 {
         using std::abs, std::copysign;
-        const auto
+        auto const
     sign = copysign (
           detail::floating_point_type_t <T> { 1 }
         , detail::floating_point_value (a.value)
@@ -1108,7 +1108,7 @@ abs (dual_t <N, T> const& a) noexcept
 fabs (dual_t <N, T> const& a) noexcept
 {
         using std::fabs, std::copysign;
-        const auto
+        auto const
     sign = copysign (
           detail::floating_point_type_t <T> { 1 }
         , detail::floating_point_value (a.value)
@@ -1131,15 +1131,15 @@ hypot (A const& a, B const& b) noexcept
     result_t = decltype (hypot (detail::value_of (a), detail::value_of (b)));
         constexpr auto
     n = detail::common_differentials_count <A, B>;
-        const auto
+        auto const
     x = detail::convert <result_t> (a);
-        const auto
+        auto const
     y = detail::convert <result_t> (b);
-        const auto
+        auto const
     x_value = detail::value_of (x);
-        const auto
+        auto const
     y_value = detail::value_of (y);
-        const auto
+        auto const
     tmp = hypot (x_value, y_value);
     return dual_t <n, result_t> {
           tmp
@@ -1167,19 +1167,19 @@ hypot (A const& a, B const& b, C const& c) noexcept
     );
         constexpr auto
     n = detail::common_differentials_count <A, B, C>;
-        const auto
+        auto const
     x = detail::convert <result_t> (a);
-        const auto
+        auto const
     y = detail::convert <result_t> (b);
-        const auto
+        auto const
     z = detail::convert <result_t> (c);
-        const auto
+        auto const
     x_value = detail::value_of (x);
-        const auto
+        auto const
     y_value = detail::value_of (y);
-        const auto
+        auto const
     z_value = detail::value_of (z);
-        const auto
+        auto const
     tmp = hypot (x_value, y_value, z_value);
     return dual_t <n, result_t> {
           tmp
@@ -1250,18 +1250,18 @@ pow (A const& a, B const& b) noexcept
     result_t = decltype (pow (detail::value_of (a), detail::value_of (b)));
         constexpr auto
     n = detail::common_differentials_count <A, B>;
-        const auto
+        auto const
     x = detail::convert <result_t> (a);
-        const auto
+        auto const
     y = detail::convert <result_t> (b);
-        const auto
+        auto const
     x_value = detail::value_of (x);
-        const auto
+        auto const
     y_value = detail::value_of (y);
-        const auto
+        auto const
     p = pow (x_value, y_value);
     // The partial derivatives, only for the arguments that are duals.
-        const auto
+        auto const
     partial_x = [&]
     {
         if constexpr (detail::is_dual <A>)
@@ -1273,7 +1273,7 @@ pow (A const& a, B const& b) noexcept
             return result_t {};
         }
     } ();
-        const auto
+        auto const
     partial_y = [&]
     {
         if constexpr (detail::is_dual <B>)
@@ -1298,9 +1298,9 @@ pow (A const& a, B const& b) noexcept
 sqrt (dual_t <N, T> const& a) noexcept
 {
         using std::sqrt;
-        const auto
+        auto const
     tmp = sqrt (a.value);
-        const auto
+        auto const
     denominator = 2 * tmp;
     return dual_t {
           tmp
@@ -1326,7 +1326,7 @@ detail
     {
         if constexpr (is_dual <T>)
         {
-                const auto
+                auto const
             e = exp_minus_square (x.value);
             return T {
                   e
@@ -1339,9 +1339,9 @@ detail
         else
         {
                 using std::exp, std::fma;
-                const auto
+                auto const
             h = x * x;
-                const auto
+                auto const
             l = fma (x, x, -h);
             return exp (-h) * (1 - l);
         }
@@ -1353,7 +1353,7 @@ detail
 erf (dual_t <N, T> const& a) noexcept
 {
         using std::erf;
-        const auto
+        auto const
     factor = 2 * std::numbers::inv_sqrtpi_v <detail::floating_point_type_t <T>>
         * detail::exp_minus_square (a.value);
     return dual_t {
@@ -1369,7 +1369,7 @@ erf (dual_t <N, T> const& a) noexcept
 erfc (dual_t <N, T> const& a) noexcept
 {
         using std::erfc;
-        const auto
+        auto const
     factor = 2 * std::numbers::inv_sqrtpi_v <detail::floating_point_type_t <T>>
         * detail::exp_minus_square (a.value);
     return dual_t {
@@ -1387,9 +1387,9 @@ erfc (dual_t <N, T> const& a) noexcept
 frexp (dual_t <N, T> const& a, int* exponent) noexcept
 {
         using std::frexp, std::ldexp;
-        const auto
+        auto const
     mantissa = frexp (a.value, exponent);
-        const auto
+        auto const
     e = *exponent;
     return dual_t {
           mantissa
@@ -1448,7 +1448,7 @@ modf (dual_t <N, T> const& a, dual_t <N, T>* integral_part) noexcept
         using std::modf;
         auto
     integral = T {};
-        const auto
+        auto const
     fractional = modf (a.value, &integral);
     *integral_part = dual_t <N, T> { integral };
     return dual_t <N, T> { fractional, a.differentials };
@@ -1467,13 +1467,13 @@ fmod (A const& a, B const& b) noexcept
     result_t = decltype (fmod (detail::value_of (a), detail::value_of (b)));
         constexpr auto
     n = detail::common_differentials_count <A, B>;
-        const auto
+        auto const
     x = detail::convert <result_t> (a);
-        const auto
+        auto const
     y = detail::convert <result_t> (b);
-        const auto
+        auto const
     r = fmod (detail::value_of (x), detail::value_of (y));
-        const auto
+        auto const
     integer_quotient = detail::quotient (x, y, r);
     return dual_t <n, result_t> {
           r
@@ -1498,13 +1498,13 @@ remainder (A const& a, B const& b) noexcept
     );
         constexpr auto
     n = detail::common_differentials_count <A, B>;
-        const auto
+        auto const
     x = detail::convert <result_t> (a);
-        const auto
+        auto const
     y = detail::convert <result_t> (b);
-        const auto
+        auto const
     r = remainder (detail::value_of (x), detail::value_of (y));
-        const auto
+        auto const
     integer_quotient = detail::quotient (x, y, r);
     return dual_t <n, result_t> {
           r
@@ -1529,13 +1529,13 @@ remquo (A const& a, B const& b, int* quotient) noexcept
     );
         constexpr auto
     n = detail::common_differentials_count <A, B>;
-        const auto
+        auto const
     x = detail::convert <result_t> (a);
-        const auto
+        auto const
     y = detail::convert <result_t> (b);
-        const auto
+        auto const
     r = remquo (detail::value_of (x), detail::value_of (y), quotient);
-        const auto
+        auto const
     integer_quotient = detail::quotient (x, y, r);
     return dual_t <n, result_t> {
           r
@@ -1563,15 +1563,15 @@ copysign (A const& a, B const& b) noexcept
     n = detail::common_differentials_count <A, B>;
         using
     floating_point_t = detail::floating_point_type_t <result_t>;
-        const auto
+        auto const
     x = detail::convert <result_t> (a);
-        const auto
+        auto const
     y = detail::convert <result_t> (b);
-        const auto
+        auto const
     x_value = detail::floating_point_value (detail::value_of (x));
-        const auto
+        auto const
     y_value = detail::floating_point_value (detail::value_of (y));
-        const auto
+        auto const
     sign = copysign (floating_point_t { 1 }, x_value)
          * copysign (floating_point_t { 1 }, y_value);
     return dual_t <n, result_t> {
@@ -1595,9 +1595,9 @@ fdim (A const& a, B const& b) noexcept
     result_t = decltype (fdim (detail::value_of (a), detail::value_of (b)));
         constexpr auto
     n = detail::common_differentials_count <A, B>;
-        const auto
+        auto const
     x = detail::convert <result_t> (a);
-        const auto
+        auto const
     y = detail::convert <result_t> (b);
         auto
     r = dual_t <n, result_t> {
@@ -1628,17 +1628,17 @@ detail
         result_t = decltype (fmax (value_of (a), value_of (b)));
             constexpr auto
         n = common_differentials_count <A, B>;
-            const auto
+            auto const
         x = convert <result_t> (a);
-            const auto
+            auto const
         y = convert <result_t> (b);
-            const auto
+            auto const
         x_value = floating_point_value (value_of (x));
-            const auto
+            auto const
         y_value = floating_point_value (value_of (y));
-            const auto
+            auto const
         x_selected = Maximum ? x_value >= y_value : x_value <= y_value;
-            const auto
+            auto const
         first = isnan (y_value) or (not isnan (x_value) and x_selected);
             auto
         r = dual_t <n, result_t> {
@@ -1646,7 +1646,7 @@ detail
                 ? fmax (value_of (x), value_of (y))
                 : fmin (value_of (x), value_of (y))
         };
-            const auto
+            auto const
         identity = [] (auto const& d) { return d; };
         r.differentials = first
             ? combine_terms <result_t, n> (term (x, identity))
@@ -1684,11 +1684,11 @@ fma (A const& a, B const& b, C const& c) noexcept
     );
         constexpr auto
     n = detail::common_differentials_count <A, B, C>;
-        const auto
+        auto const
     x = detail::convert <result_t> (a);
-        const auto
+        auto const
     y = detail::convert <result_t> (b);
-        const auto
+        auto const
     z = detail::convert <result_t> (c);
     return dual_t <n, result_t> {
           fma (detail::value_of (x), detail::value_of (y), detail::value_of (z))
@@ -1720,15 +1720,15 @@ lerp (A const& a, B const& b, C const& c) noexcept
     );
         constexpr auto
     n = detail::common_differentials_count <A, B, C>;
-        const auto
+        auto const
     x = detail::convert <result_t> (a);
-        const auto
+        auto const
     y = detail::convert <result_t> (b);
-        const auto
+        auto const
     t = detail::convert <result_t> (c);
-        const auto
+        auto const
     t_value = detail::value_of (t);
-        const auto
+        auto const
     difference = detail::value_of (y) - detail::value_of (x);
     return dual_t <n, result_t> {
           lerp (detail::value_of (x), detail::value_of (y), t_value)

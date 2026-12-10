@@ -6,23 +6,23 @@ TEST_CASE("Arithmetic")
 {
 SUBCASE("A dual with no differentials behaves normal number")
 {
-        const auto
+        auto const
     x = independent_variable <1> (3, 0);
-        const auto
+        auto const
     p1 = 2 * x;
     CHECK(p1.value == 6);
     CHECK(p1.differentials[0] == 2);
 
-        const auto
+        auto const
     a = dual_t <1> { 2 };
-        const auto
+        auto const
     p2 = a * x;
     CHECK(p2.value == 6);
     CHECK(p2.differentials[0] == 2);
 }
 SUBCASE("Arithmetic, one value")
 {
-        const auto
+        auto const
     x = independent_variable <1> (2, 0);
     CHECK((+x).value == 2);
     CHECK((-x).value == -2);
@@ -43,13 +43,13 @@ SUBCASE("Arithmetic, one value")
     CHECK(x >= 2);
     CHECK(2 >= x);
     {
-            const auto
+            auto const
         f = x + 1;
         CHECK(f.value == 3);
         CHECK(f.differentials[0] == 1);
     }
     {
-            const auto
+            auto const
         f = 1 + x;
         CHECK(f.value == 3);
         CHECK(f.differentials[0] == 1);
@@ -62,13 +62,13 @@ SUBCASE("Arithmetic, one value")
         CHECK(f.differentials[0] == 1);
     }
     {
-            const auto
+            auto const
         f = x - 1;
         CHECK(f.value == 1);
         CHECK(f.differentials[0] == 1);
     }
     {
-            const auto
+            auto const
         f = 1 - x;
         CHECK(f.value == -1);
         CHECK(f.differentials[0] == -1);
@@ -81,25 +81,25 @@ SUBCASE("Arithmetic, one value")
         CHECK(f.differentials[0] == 1);
     }
     {
-            const auto
+            auto const
         f = x * 2;
         CHECK(f.value == 4);
         CHECK(f.differentials[0] == 2);
     }
     {
-            const auto
+            auto const
         f = 2 * x;
         CHECK(f.value == 4);
         CHECK(f.differentials[0] == 2);
     }
     {
-            const auto
+            auto const
         f = x / 2;
         CHECK(f.value == 1);
         CHECK(f.differentials[0] == .5);
     }
     {
-            const auto
+            auto const
         f = 1 / x;
         CHECK(f.value == .5);
         CHECK(f.differentials[0] == -0.25);
@@ -107,9 +107,9 @@ SUBCASE("Arithmetic, one value")
 }
 SUBCASE("Arithmetic, two values")
 {
-        const auto
+        auto const
     x = independent_variable <2> (2, 0);
-        const auto
+        auto const
     y = independent_variable <2> (3, 1);
     CHECK(x != y);
     CHECK(x <  y);
@@ -117,28 +117,28 @@ SUBCASE("Arithmetic, two values")
     CHECK(x <= y);
     CHECK(y >= x);
     {
-            const auto
+            auto const
         f = x + y;
         CHECK(f.value == 5);
         CHECK(f.differentials[0] == 1);
         CHECK(f.differentials[1] == 1);
     }
     {
-            const auto
+            auto const
         f = x - y;
         CHECK(f.value == -1);
         CHECK(f.differentials[0] == 1);
         CHECK(f.differentials[1] == -1);
     }
     {
-            const auto
+            auto const
         f = x * y;
         CHECK(f.value == 6);
         CHECK(f.differentials[0] == 3);
         CHECK(f.differentials[1] == 2);
     }
     {
-            const auto
+            auto const
         f = x / y;
         CHECK(f.value == 2. / 3);
         CHECK(f.differentials[0] == 1. / 3);
@@ -147,13 +147,13 @@ SUBCASE("Arithmetic, two values")
 }
 SUBCASE("Polynomials")
 {
-        const auto
+        auto const
     x = independent_variable <3> (2, 0);
-        const auto
+        auto const
     y = independent_variable <3> (3, 1);
-        const auto
+        auto const
     z = independent_variable <3> (4, 2);
-        const auto
+        auto const
     f = 3 * pow (x, 3) + 4 * pow (y, 2) + 5 * z + 3;
     CHECK(f.value == 83);
     CHECK(f.differentials[0] == 36);
@@ -162,13 +162,13 @@ SUBCASE("Polynomials")
 }
 SUBCASE("Unused dimensions")
 {
-        const auto
+        auto const
     x = independent_variable <3> (2, 0);
-        const auto
+        auto const
     y = independent_variable <3> (3, 1);
-        const auto
+        auto const
     z = 4.;
-        const auto
+        auto const
     f = 3 * pow (x, 3) + 4 * pow (y, 2) + 5 * z + 3;
     CHECK(f.value == 83);
     CHECK(f.differentials[0] == 36);
@@ -189,9 +189,9 @@ SUBCASE("Arithmetic")
         , { 2., -0.25 }
     })
     {
-            const auto
+            auto const
         x = opaque <Real> (x0);
-            const auto
+            auto const
         y = opaque <Real> (y0);
             using
         second_partials_t = std::array <std::array <Real, 2>, 2>;
@@ -225,19 +225,19 @@ SUBCASE("Arithmetic")
 TEST_CASE("Compound assignment")
 {
     // a op= b is a op b, converted to the type of a, and returns a.
-        const auto
+        auto const
     check = [] (auto a, auto const& b, auto operation, auto compound_assignment)
     {
             using
         value_t = typename decltype (a)::value_type;
-            const auto
+            auto const
         expected = dual_cast <value_t> (operation (a, b));
             auto&
         r = compound_assignment (a, b);
         CHECK(&r == &a);
         CHECK(identical (a, expected));
     };
-        const auto
+        auto const
     check_all = [&] (auto const& a, auto const& b)
     {
         check (a, b
@@ -257,20 +257,20 @@ TEST_CASE("Compound assignment")
             , [] (auto& u, auto const& v) -> auto& { return u /= v; }
         );
     };
-        const auto
+        auto const
     x = dual_t <2> { opaque <double> (1.5), { 2, -3 } };
-        const auto
+        auto const
     y = dual_t <2> { opaque <double> (-0.7), { 0.25, 4 } };
-        const auto
+        auto const
     x_float = dual_t <2, float> { opaque <float> (0.3), { -1, 0.5 } };
         using
     inner_t = dual_t <2>;
-        const auto
+        auto const
     nested_x = dual_t <2, inner_t> {
           inner_t { opaque <double> (1.5), { 1, 0 } }
         , { inner_t { 1 }, inner_t { 0, { 0.5, 2 } } }
     };
-        const auto
+        auto const
     nested_y = dual_t <2, inner_t> {
           inner_t { opaque <double> (-0.7), { 0, 1 } }
         , { inner_t { 3, { 1, 0 } }, inner_t { -2 } }
