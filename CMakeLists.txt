@@ -1,7 +1,7 @@
 cmake_minimum_required (VERSION 3.25)
 
 project (calculisto_automatic_differentiation
-    VERSION 0.1.0
+    VERSION 0.1.1
     DESCRIPTION
         "Forward-mode automatic differentiation with dual numbers in C++20"
     LANGUAGES CXX
