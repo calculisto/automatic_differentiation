@@ -20,7 +20,7 @@ SUBCASE("A dual with no differentials behaves normal number")
     CHECK(p2.value == 6);
     CHECK(p2.differentials[0] == 2);
 }
-SUBCASE("Arithmetic, one value")
+SUBCASE("Arithmetic with one value")
 {
         auto const
     x = independent_variable <1> (2, 0);
@@ -105,7 +105,7 @@ SUBCASE("Arithmetic, one value")
         CHECK(f.differentials[0] == -0.25);
     }
 }
-SUBCASE("Arithmetic, two values")
+SUBCASE("Arithmetic with two values")
 {
         auto const
     x = independent_variable <2> (2, 0);

@@ -358,7 +358,7 @@ SUBCASE("Functions of two arguments")
         }
     }
 }
-SUBCASE("Functions of two arguments of <cmath>, after pow")
+SUBCASE("Functions of two arguments of <cmath> after pow")
 {
         using
     second_partials_t = std::array <std::array <Real, 2>, 2>;
@@ -452,7 +452,7 @@ SUBCASE("Functions of two arguments of <cmath>, after pow")
         );
     }
 }
-SUBCASE("fmax, fmin and fdim where the arguments are equal, or NaN")
+SUBCASE("fmax fmin and fdim where the arguments are equal or NaN")
 {
     // The derivative is that of the first argument where they are equal, and
     // that of the one that isn't NaN where one is; that of fdim is zero.
@@ -550,7 +550,7 @@ SUBCASE("Functions of three arguments of <cmath>")
           }
     );
 }
-SUBCASE("Functions with an exponent, frexp and modf")
+SUBCASE("frexp modf and the functions with an exponent")
 {
     for (auto const point: { 0.75, -3.5, 1e-3, 1e3 })
     {
@@ -783,7 +783,7 @@ SUBCASE("A zero differential stays zero")
         CHECK(r.differentials[2] == 0);
     }
 }
-SUBCASE("Signed zeros, as with a number")
+SUBCASE("Signed zeros as with a number")
 {
     // A function of duals gives the same zeros as with a number in place of
     // a dual whose differential is zero: the terms whose differential is

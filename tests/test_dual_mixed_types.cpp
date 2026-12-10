@@ -63,7 +63,7 @@ SUBCASE("Functions of two arguments")
     check_all_pairs (FUNCTION (hypot));
     check_all_pairs (FUNCTION (pow));
 }
-SUBCASE("Functions of two arguments of <cmath>, after pow")
+SUBCASE("Functions of two arguments of <cmath> after pow")
 {
         auto const
     remquo_value = [] (auto const&... arguments)
