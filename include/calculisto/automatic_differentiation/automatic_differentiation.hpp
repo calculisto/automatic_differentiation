@@ -10,9 +10,9 @@
     namespace
 calculisto::automatic_differentiation
 {
-// The arithmetic (the operators, compound assignment, the comparisons,
-// dual_cast and independent_variable) is constexpr. The functions of <cmath>
-// are not, like those of std in C++20. Everything is noexcept, except
+// Everything is constexpr. The functions of <cmath> become usable in constant
+// expressions where the functions of std they call are (from C++23 and C++26,
+// as the standard libraries follow). Everything is noexcept, except
 // independent_variable, which throws std::out_of_range for an index out of
 // range: the functions accept every argument, giving NaN where the result
 // isn't defined, as for numbers.
@@ -410,7 +410,7 @@ detail
 
     // The quotient n of x by y, an integer, from the remainder r = x - n y.
         template <class X, class Y, class R>
-        auto
+        constexpr auto
     quotient (X const& x, Y const& y, R const& r) noexcept
     {
             using std::round;
@@ -748,7 +748,7 @@ operator /= (dual_t <N, T>& a, U const& b) noexcept
 }
 
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 acos (dual_t <N, T> const& a) noexcept
 {
         using std::acos, std::sqrt;
@@ -764,7 +764,7 @@ acos (dual_t <N, T> const& a) noexcept
     };
 }
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 asin (dual_t <N, T> const& a) noexcept
 {
         using std::asin, std::sqrt;
@@ -780,7 +780,7 @@ asin (dual_t <N, T> const& a) noexcept
     };
 }
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 atan (dual_t <N, T> const& a) noexcept
 {
         using std::atan;
@@ -796,7 +796,7 @@ atan (dual_t <N, T> const& a) noexcept
 }
     template <class A, class B>
     requires detail::dual_arguments <A, B>
-    auto
+    constexpr auto
 atan2 (A const& a, B const& b) noexcept
 {
         using std::atan2;
@@ -829,7 +829,7 @@ atan2 (A const& a, B const& b) noexcept
     };
 }
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 cos (dual_t <N, T> const& a) noexcept
 {
         using std::cos, std::sin;
@@ -844,7 +844,7 @@ cos (dual_t <N, T> const& a) noexcept
     };
 }
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 sin (dual_t <N, T> const& a) noexcept
 {
         using std::sin, std::cos;
@@ -859,7 +859,7 @@ sin (dual_t <N, T> const& a) noexcept
     };
 }
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 tan (dual_t <N, T> const& a) noexcept
 {
         using std::tan;
@@ -876,7 +876,7 @@ tan (dual_t <N, T> const& a) noexcept
     };
 }
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 acosh (dual_t <N, T> const& a) noexcept
 {
         using std::acosh, std::sqrt;
@@ -892,7 +892,7 @@ acosh (dual_t <N, T> const& a) noexcept
     };
 }
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 asinh (dual_t <N, T> const& a) noexcept
 {
         using std::asinh, std::sqrt;
@@ -907,7 +907,7 @@ asinh (dual_t <N, T> const& a) noexcept
     };
 }
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 atanh (dual_t <N, T> const& a) noexcept
 {
         using std::atanh;
@@ -923,7 +923,7 @@ atanh (dual_t <N, T> const& a) noexcept
     };
 }
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 cosh (dual_t <N, T> const& a) noexcept
 {
         using std::cosh, std::sinh;
@@ -938,7 +938,7 @@ cosh (dual_t <N, T> const& a) noexcept
     };
 }
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 sinh (dual_t <N, T> const& a) noexcept
 {
         using std::sinh, std::cosh;
@@ -953,7 +953,7 @@ sinh (dual_t <N, T> const& a) noexcept
     };
 }
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 tanh (dual_t <N, T> const& a) noexcept
 {
         using std::tanh, std::cosh;
@@ -970,7 +970,7 @@ tanh (dual_t <N, T> const& a) noexcept
     };
 }
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 exp (dual_t <N, T> const& a) noexcept
 {
         using std::exp;
@@ -985,7 +985,7 @@ exp (dual_t <N, T> const& a) noexcept
     };
 }
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 exp2 (dual_t <N, T> const& a) noexcept
 {
         using std::exp2;
@@ -1002,7 +1002,7 @@ exp2 (dual_t <N, T> const& a) noexcept
     };
 }
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 expm1 (dual_t <N, T> const& a) noexcept
 {
         using std::expm1, std::exp;
@@ -1017,7 +1017,7 @@ expm1 (dual_t <N, T> const& a) noexcept
     };
 }
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 log (dual_t <N, T> const& a) noexcept
 {
         using std::log;
@@ -1030,7 +1030,7 @@ log (dual_t <N, T> const& a) noexcept
     };
 }
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 log10 (dual_t <N, T> const& a) noexcept
 {
         using std::log10;
@@ -1045,7 +1045,7 @@ log10 (dual_t <N, T> const& a) noexcept
     };
 }
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 log1p (dual_t <N, T> const& a) noexcept
 {
         using std::log1p;
@@ -1060,7 +1060,7 @@ log1p (dual_t <N, T> const& a) noexcept
     };
 }
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 log2 (dual_t <N, T> const& a) noexcept
 {
         using std::log2;
@@ -1075,7 +1075,7 @@ log2 (dual_t <N, T> const& a) noexcept
     };
 }
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 cbrt (dual_t <N, T> const& a) noexcept
 {
         using std::cbrt;
@@ -1096,7 +1096,7 @@ cbrt (dual_t <N, T> const& a) noexcept
 // signed zeros, and so that the derivative of abs (x) at x = 0 is the limit
 // on the side of the sign of the zero.
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 abs (dual_t <N, T> const& a) noexcept
 {
         using std::abs, std::copysign;
@@ -1114,7 +1114,7 @@ abs (dual_t <N, T> const& a) noexcept
     };
 }
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 fabs (dual_t <N, T> const& a) noexcept
 {
         using std::fabs, std::copysign;
@@ -1133,7 +1133,7 @@ fabs (dual_t <N, T> const& a) noexcept
 }
     template <class A, class B>
     requires detail::dual_arguments <A, B>
-    auto
+    constexpr auto
 hypot (A const& a, B const& b) noexcept
 {
         using std::hypot;
@@ -1167,7 +1167,7 @@ hypot (A const& a, B const& b) noexcept
 }
     template <class A, class B, class C>
     requires detail::dual_arguments <A, B, C>
-    auto
+    constexpr auto
 hypot (A const& a, B const& b, C const& c) noexcept
 {
         using std::hypot;
@@ -1226,7 +1226,7 @@ detail
     // The tests for zero are exact, and at each level of a nested dual: a
     // dual whose value is zero but not its differentials is not a constant.
         template <class Result, class T, class U>
-        Result
+        constexpr Result
     pow_partial_base (T const& a, U const& b) noexcept
     {
             using std::pow;
@@ -1238,7 +1238,7 @@ detail
     }
 
         template <class T, class P>
-        P
+        constexpr P
     pow_partial_exponent (T const& a, P const& p) noexcept
     {
             using std::log;
@@ -1252,7 +1252,7 @@ detail
 
     template <class A, class B>
     requires detail::dual_arguments <A, B>
-    auto
+    constexpr auto
 pow (A const& a, B const& b) noexcept
 {
         using std::pow;
@@ -1304,7 +1304,7 @@ pow (A const& a, B const& b) noexcept
     };
 }
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 sqrt (dual_t <N, T> const& a) noexcept
 {
         using std::sqrt;
@@ -1331,7 +1331,7 @@ detail
     // exp (-x^2) = exp (-h) exp (-l) = exp (-h) (1 - l), as l is less than
     // the rounding of h. At each level of a nested dual.
         template <class T>
-        T
+        constexpr T
     exp_minus_square (T const& x) noexcept
     {
         if constexpr (is_dual_v <T>)
@@ -1359,7 +1359,7 @@ detail
 } // namespace detail
 
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 erf (dual_t <N, T> const& a) noexcept
 {
         using std::erf;
@@ -1375,7 +1375,7 @@ erf (dual_t <N, T> const& a) noexcept
     };
 }
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 erfc (dual_t <N, T> const& a) noexcept
 {
         using std::erfc;
@@ -1393,7 +1393,7 @@ erfc (dual_t <N, T> const& a) noexcept
 
 // The mantissa x 2^-e, whose derivative is 2^-e, with e stored in exponent.
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 frexp (dual_t <N, T> const& a, int* exponent) noexcept
 {
         using std::frexp, std::ldexp;
@@ -1411,7 +1411,7 @@ frexp (dual_t <N, T> const& a, int* exponent) noexcept
 }
 // x 2^n, whose derivative is 2^n: computed exactly, as the value.
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 ldexp (dual_t <N, T> const& a, int exponent) noexcept
 {
         using std::ldexp;
@@ -1424,7 +1424,7 @@ ldexp (dual_t <N, T> const& a, int exponent) noexcept
     };
 }
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 scalbn (dual_t <N, T> const& a, int exponent) noexcept
 {
         using std::scalbn;
@@ -1437,7 +1437,7 @@ scalbn (dual_t <N, T> const& a, int exponent) noexcept
     };
 }
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 scalbln (dual_t <N, T> const& a, long exponent) noexcept
 {
         using std::scalbln;
@@ -1452,7 +1452,7 @@ scalbln (dual_t <N, T> const& a, long exponent) noexcept
 // The fractional part, whose derivative is 1, with the integral part, a
 // constant, stored in integral_part.
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 modf (dual_t <N, T> const& a, dual_t <N, T>* integral_part) noexcept
 {
         using std::modf;
@@ -1469,7 +1469,7 @@ modf (dual_t <N, T> const& a, dual_t <N, T>* integral_part) noexcept
 // the jumps: the derivative is dx - n dy.
     template <class A, class B>
     requires detail::dual_arguments <A, B>
-    auto
+    constexpr auto
 fmod (A const& a, B const& b) noexcept
 {
         using std::fmod;
@@ -1498,7 +1498,7 @@ fmod (A const& a, B const& b) noexcept
 }
     template <class A, class B>
     requires detail::dual_arguments <A, B>
-    auto
+    constexpr auto
 remainder (A const& a, B const& b) noexcept
 {
         using std::remainder;
@@ -1529,7 +1529,7 @@ remainder (A const& a, B const& b) noexcept
 }
     template <class A, class B>
     requires detail::dual_arguments <A, B>
-    auto
+    constexpr auto
 remquo (A const& a, B const& b, int* quotient) noexcept
 {
         using std::remquo;
@@ -1563,7 +1563,7 @@ remquo (A const& a, B const& b, int* quotient) noexcept
 // the product of their signs, and that with respect to y is zero.
     template <class A, class B>
     requires detail::dual_arguments <A, B>
-    auto
+    constexpr auto
 copysign (A const& a, B const& b) noexcept
 {
         using std::copysign;
@@ -1597,7 +1597,7 @@ copysign (A const& a, B const& b) noexcept
 // NaN.
     template <class A, class B>
     requires detail::dual_arguments <A, B>
-    auto
+    constexpr auto
 fdim (A const& a, B const& b) noexcept
 {
         using std::fdim;
@@ -1630,7 +1630,7 @@ fdim (A const& a, B const& b) noexcept
 detail
 {
         template <bool Maximum, class A, class B>
-        auto
+        constexpr auto
     select (A const& a, B const& b) noexcept
     {
             using std::fmax, std::fmin, std::isnan;
@@ -1667,14 +1667,14 @@ detail
 
     template <class A, class B>
     requires detail::dual_arguments <A, B>
-    auto
+    constexpr auto
 fmax (A const& a, B const& b) noexcept
 {
     return detail::select <true> (a, b);
 }
     template <class A, class B>
     requires detail::dual_arguments <A, B>
-    auto
+    constexpr auto
 fmin (A const& a, B const& b) noexcept
 {
     return detail::select <false> (a, b);
@@ -1684,7 +1684,7 @@ fmin (A const& a, B const& b) noexcept
 // y dx + x dy + dz.
     template <class A, class B, class C>
     requires detail::dual_arguments <A, B, C>
-    auto
+    constexpr auto
 fma (A const& a, B const& b, C const& c) noexcept
 {
         using std::fma;
@@ -1720,7 +1720,7 @@ fma (A const& a, B const& b, C const& c) noexcept
 // for the value: the derivative is (1 - t) da + t db + (b - a) dt.
     template <class A, class B, class C>
     requires detail::dual_arguments <A, B, C>
-    auto
+    constexpr auto
 lerp (A const& a, B const& b, C const& c) noexcept
 {
         using std::lerp;
@@ -1760,84 +1760,84 @@ lerp (A const& a, B const& b, C const& c) noexcept
 // differentials, also at the jumps, so that they compose with the others,
 // or, for those whose result is an integer, the integer.
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 ilogb (dual_t <N, T> const& a) noexcept
 {
         using std::ilogb;
     return ilogb (a.value);
 }
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 logb (dual_t <N, T> const& a) noexcept
 {
         using std::logb;
     return dual_t <N, T> { logb (a.value) };
 }
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 ceil (dual_t <N, T> const& a) noexcept
 {
         using std::ceil;
     return dual_t <N, T> { ceil (a.value) };
 }
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 floor (dual_t <N, T> const& a) noexcept
 {
         using std::floor;
     return dual_t <N, T> { floor (a.value) };
 }
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 nearbyint (dual_t <N, T> const& a) noexcept
 {
         using std::nearbyint;
     return dual_t <N, T> { nearbyint (a.value) };
 }
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 rint (dual_t <N, T> const& a) noexcept
 {
         using std::rint;
     return dual_t <N, T> { rint (a.value) };
 }
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 lrint (dual_t <N, T> const& a) noexcept
 {
         using std::lrint;
     return lrint (a.value);
 }
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 llrint (dual_t <N, T> const& a) noexcept
 {
         using std::llrint;
     return llrint (a.value);
 }
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 round (dual_t <N, T> const& a) noexcept
 {
         using std::round;
     return dual_t <N, T> { round (a.value) };
 }
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 lround (dual_t <N, T> const& a) noexcept
 {
         using std::lround;
     return lround (a.value);
 }
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 llround (dual_t <N, T> const& a) noexcept
 {
         using std::llround;
     return llround (a.value);
 }
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 trunc (dual_t <N, T> const& a) noexcept
 {
         using std::trunc;
@@ -1847,42 +1847,42 @@ trunc (dual_t <N, T> const& a) noexcept
 // Classification and comparison: of the values, like the comparison
 // operators, whatever the differentials.
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 fpclassify (dual_t <N, T> const& a) noexcept
 {
         using std::fpclassify;
     return fpclassify (a.value);
 }
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 isfinite (dual_t <N, T> const& a) noexcept
 {
         using std::isfinite;
     return isfinite (a.value);
 }
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 isinf (dual_t <N, T> const& a) noexcept
 {
         using std::isinf;
     return isinf (a.value);
 }
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 isnan (dual_t <N, T> const& a) noexcept
 {
         using std::isnan;
     return isnan (a.value);
 }
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 isnormal (dual_t <N, T> const& a) noexcept
 {
         using std::isnormal;
     return isnormal (a.value);
 }
     template <std::size_t N, class T>
-    auto
+    constexpr auto
 signbit (dual_t <N, T> const& a) noexcept
 {
         using std::signbit;
@@ -1896,21 +1896,21 @@ signbit (dual_t <N, T> const& a) noexcept
 #define CALCULISTO_AUTOMATIC_DIFFERENTIATION_COMPARISON(f)  \
     template <std::size_t N, class T, class U>              \
     requires detail::same_structure <T, U>                  \
-    bool                                                    \
+    constexpr bool                                          \
 f (dual_t <N, T> const& a, dual_t <N, U> const& b) noexcept \
 {                                                           \
         using std::f;                                       \
     return f (a.value, b.value);                            \
 }                                                           \
     template <std::size_t N, class T, detail::arithmetic U> \
-    bool                                                    \
+    constexpr bool                                          \
 f (dual_t <N, T> const& a, U const& b) noexcept             \
 {                                                           \
         using std::f;                                       \
     return f (a.value, b);                                  \
 }                                                           \
     template <std::size_t N, class T, detail::arithmetic U> \
-    bool                                                    \
+    constexpr bool                                          \
 f (U const& a, dual_t <N, T> const& b) noexcept             \
 {                                                           \
         using std::f;                                       \

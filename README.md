@@ -57,9 +57,11 @@ g = t * t * t;
   `tgamma` and `lgamma` (their derivatives need the digamma function, which the
   standard doesn't provide), the mathematical special functions (which libc++
   doesn't provide), and `nextafter`, `nexttoward` and `nan`.
-- The arithmetic is `constexpr`, but not the functions of `<cmath>`, like those
-  of `std` in C++20. Everything is `noexcept`, except `independent_variable`,
-  which throws `std::out_of_range` for an index out of range.
+- Everything is `constexpr`: the functions of `<cmath>` become usable in
+  constant expressions where those of `std` they call are (from C++23 and
+  C++26, as the standard libraries follow). Everything is `noexcept`, except
+  `independent_variable`, which throws `std::out_of_range` for an index out of
+  range.
 
 ## Where a derivative isn't defined
 - A zero differential stays zero, even where a derivative is infinite or NaN,
