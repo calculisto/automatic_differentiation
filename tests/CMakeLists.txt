@@ -17,6 +17,7 @@ add_executable (tests
     test_dual_arithmetic.cpp
     test_dual_functions.cpp
     test_dual_mixed_types.cpp
+    test_test_tools.cpp
 )
 target_link_libraries (tests PRIVATE
     calculisto::automatic_differentiation

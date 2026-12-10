@@ -236,12 +236,12 @@ SUBCASE("Functions of one argument")
                 CHECK(within_ulps <float> (
                       erf (variable).differentials[0]
                     , expected
-                    , ulps
+                    , derivative_ulps
                 ));
                 CHECK(within_ulps <float> (
                       erfc (variable).differentials[0]
                     , -expected
-                    , ulps
+                    , derivative_ulps
                 ));
             }
         }
